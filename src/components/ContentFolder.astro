@@ -2,8 +2,8 @@
 import type { SiteEntry } from '../data/site-content';
 import '../styles/content-shelves.css';
 
-interface Props { items?: SiteEntry[] }
-const { items = [] } = Astro.props;
+interface Props { items: SiteEntry[] }
+const { items } = Astro.props;
 const entries: (SiteEntry | null)[] = items.length ? items : Array.from({ length: 24 }, () => null);
 const rowCount = Math.min(3, entries.length);
 const perRow = Math.floor(entries.length / rowCount);
@@ -16,7 +16,7 @@ const label = '摄影';
 const dateLabel = (date: Date) => date.toISOString().slice(0, 10).replaceAll('-', '.');
 ---
 
-<section class="content-folder" data-content-folder data-kind="photography" aria-label={label + '内容'} tabindex="0">
+<section class="content-folder" data-content-folder aria-label={label + '内容'} tabindex="0">
   <header class="folder-heading">
     <h3>{label}</h3><span lang="en" aria-hidden="true">Photography</span>
   </header>
@@ -28,7 +28,7 @@ const dateLabel = (date: Date) => date.toISOString().slice(0, 10).replaceAll('-'
             const Tag = entry ? 'a' : 'button';
             return (
               <Tag class="shelf-item" data-folder-card data-entry-id={entry?.id} data-blank={!entry || undefined}
-                href={entry?.href} title={entry?.title}
+                href={entry?.href} data-open-photo={entry?.id} title={entry?.title}
                 type={entry ? undefined : 'button'} aria-label={entry ? undefined : '居中查看空白卡片'} draggable="false">
                 <span class="print-image">
                     {entry?.photo && <img src={entry.photo.thumbnail} alt={entry.photo.alt}

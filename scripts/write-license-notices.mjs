@@ -3,13 +3,24 @@ import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-// Libraries whose runtime or template code is included in the generated website.
-const packages = ['astro', '@astrojs/react', 'react', 'react-dom', 'scheduler', 'three'];
-const notices = await Promise.all(packages.map(async name => {
+// Includes the template, the React renderer and helpers emitted into browser bundles.
+const packages = [
+  ['astro', 'LICENSE'],
+  ['@astrojs/react', 'LICENSE'],
+  ['@astrojs/react-renderer', 'LICENSE'],
+  ['react', 'LICENSE'],
+  ['react-dom', 'LICENSE'],
+  ['scheduler', 'LICENSE'],
+  ['three', 'LICENSE'],
+  ['vite', 'LICENSE.md'],
+  ['rolldown', 'LICENSE', 'THIRD-PARTY-LICENSE'],
+];
+const notices = await Promise.all(packages.map(async ([name, ...files]) => {
   const directory = resolve(root, 'node_modules', name);
   const info = JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
-  const license = await readFile(resolve(directory, 'LICENSE'), 'utf8');
-  return `${name} ${info.version}\n${'='.repeat(64)}\n${license.trim()}`;
+  const licenses = await Promise.all(files.map(file => readFile(resolve(directory, file), 'utf8')));
+  const text = licenses.map(license => license.trim().replace(/[ \t]+$/gm, '')).join('\n\n');
+  return `${name} ${info.version}\n${'='.repeat(64)}\n${text}`;
 }));
 const output = resolve(root, 'public/licenses/runtime-libraries.txt');
 await mkdir(dirname(output), { recursive: true });

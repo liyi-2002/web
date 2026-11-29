@@ -22,7 +22,7 @@ const { title, description, image, folio = false } = Astro.props;
 	<head>
 		<BaseHead title={title} description={description} image={image} />
 	</head>
-	<body class:list={['folio-site', { 'has-particle-swarm': folio, 'has-moonlit-valley': folio }]}>
+	<body class:list={['folio-site', { 'has-moonlit-valley': folio }]}>
 		{folio && <LandscapeBackdrop />}
 		{folio && <ParticleSwarm />}
 		<a class="skip-link" href="#main">跳到正文</a>

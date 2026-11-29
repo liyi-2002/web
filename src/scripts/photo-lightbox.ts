@@ -166,11 +166,13 @@ class PhotoViewer extends HTMLElement {
 			renderPhoto();
 		}
 		function openPhoto(id: unknown) {
-			if (typeof id !== 'string') return;
+			if (typeof id !== 'string') return false;
 			const target = photos.findIndex(photo => photo.id === id);
-			if (target < 0 || document.querySelector('dialog[open]') && !dialog!.open) return;
+			if (target < 0 || document.querySelector('dialog[open]') && !dialog!.open) return false;
 			index = target;
 			if (!dialog!.open) {
+				// A native close event may still be queued from the previous photo.
+				if (announcedOpen) finishClose();
 				returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 				dialog!.showModal();
 				lockScroll();
@@ -178,15 +180,17 @@ class PhotoViewer extends HTMLElement {
 				close!.focus({ preventScroll: true });
 			}
 			renderPhoto();
+			return true;
 		}
 
-		document.addEventListener('folio:open-photo', event => { if (event instanceof CustomEvent) openPhoto(event.detail?.id); }, { signal });
+		document.addEventListener('folio:open-photo', event => {
+			if (event instanceof CustomEvent && openPhoto(event.detail?.id)) event.preventDefault();
+		}, { signal });
 		previous.addEventListener('click', () => step(-1), { signal });
 		next.addEventListener('click', () => step(1), { signal });
 		retry.addEventListener('click', renderPhoto, { signal });
 		close.addEventListener('click', () => dialog.close(), { signal });
-		dialog.addEventListener('close', finishClose, { signal });
-		dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); }, { signal });
+		dialog.addEventListener('close', () => { if (!dialog.open) finishClose(); }, { signal });
 		dialog.addEventListener('keydown', event => {
 			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

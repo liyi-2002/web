@@ -1,13 +1,13 @@
 type Drag = {
 	id: number; x: number; y: number; left: number;
-	lastX: number; lastTime: number; velocity: number; horizontal: boolean; snap: string;
+	lastX: number; lastTime: number; velocity: number; horizontal: boolean;
 };
 type CardGeometry = { center: number; width: number };
 type Row = {
-	root: HTMLElement; viewport: HTMLElement; cards: HTMLElement[]; geometry: CardGeometry[];
-	width: number; scrollWidth: number; current: number; initialized: boolean;
+	viewport: HTMLElement; cards: HTMLElement[]; geometry: CardGeometry[];
+	width: number; scrollWidth: number; current: number;
 	drag: Drag | null; suppressClickUntil: number; pointer: number | null; focus: number[];
-	painted: Set<number>; marked: number; position: HTMLInputElement | null; scrubbing: boolean; scrubIndex: number;
+	painted: Set<number>; position: HTMLInputElement | null; scrubbing: boolean; scrubIndex: number;
 	focusTarget: number | 'center' | null; wheelTimer: number;
 	hoverIndex: number; hoverTimer: number; hoverX: number | null; hoverY: number;
 };
@@ -28,10 +28,10 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 			const viewport = shelf.querySelector<HTMLElement>('[data-folder-viewport]');
 			if (!viewport) continue;
 			const cards = Array.from(viewport.querySelectorAll<HTMLElement>('[data-folder-card]'));
-			rows.push({ root: shelf, viewport, cards, geometry: [], width: 0, scrollWidth: 0,
-				current: Math.min(rows.length % 2 ? 4 : 3, Math.max(0, cards.length - 1)), initialized: false,
+			rows.push({ viewport, cards, geometry: [], width: 0, scrollWidth: 0,
+				current: Math.min(rows.length % 2 ? 4 : 3, Math.max(0, cards.length - 1)),
 				drag: null, suppressClickUntil: 0, pointer: null, focus: cards.map(() => 0),
-				painted: new Set(), marked: -1, position: shelf.querySelector<HTMLInputElement>('[data-folder-position]'),
+				painted: new Set(), position: shelf.querySelector<HTMLInputElement>('[data-folder-position]'),
 				scrubbing: false, scrubIndex: 0, focusTarget: null, wheelTimer: 0,
 				hoverIndex: -1, hoverTimer: 0, hoverX: null, hoverY: 0 });
 		}
@@ -66,11 +66,6 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 		return next > 0 && Math.abs(row.geometry[next - 1].center - point) <= Math.abs(row.geometry[next].center - point) ? next - 1 : next;
 	}
 	function syncPosition(row: Row) {
-		if (row.marked !== row.current) {
-			row.cards[row.marked]?.removeAttribute('data-current');
-			row.cards[row.current]?.setAttribute('data-current', '');
-			row.marked = row.current;
-		}
 		if (!row.position) return;
 		if (!row.scrubbing && Number(row.position.value) !== row.current) row.position.value = String(row.current);
 		const title = row.cards[row.current]?.querySelector('h4')?.textContent?.trim() || '空白卡片';
@@ -166,11 +161,8 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 	function release(row: Row) {
 		const drag = row.drag;
 		row.drag = null;
-		delete row.root.dataset.folderDragging;
 		delete row.viewport.dataset.dragging;
 		if (!drag) return null;
-		if (drag.snap) row.viewport.style.scrollSnapType = drag.snap;
-		else row.viewport.style.removeProperty('scroll-snap-type');
 		if (row.viewport.hasPointerCapture(drag.id)) row.viewport.releasePointerCapture(drag.id);
 		return drag;
 	}
@@ -180,14 +172,12 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 		stopWheel(row);
 		const drag = release(row);
 		row.scrubbing = false;
-		delete row.root.dataset.scrubbing;
 		if (drag?.horizontal) row.suppressClickUntil = performance.now() + 350;
 		scroll(row, left, false);
 	}
 	function finishScrub(row: Row) {
 		if (!row.scrubbing) return;
 		row.scrubbing = false;
-		delete row.root.dataset.scrubbing;
 		center(row, row.scrubIndex);
 	}
 	function halt(folder: Folder) { folder.rows.forEach(haltRow); }
@@ -199,13 +189,12 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 			const scrollWidth = row.viewport.scrollWidth;
 			const changed = width !== row.width || scrollWidth !== row.scrollWidth
 				|| geometry.some((card, i) => card.center !== row.geometry[i]?.center || card.width !== row.geometry[i]?.width);
-			if (changed || !row.initialized) {
+			if (changed) {
 				const current = typeof row.focusTarget === 'number' ? row.focusTarget : row.current;
 				cancelHover(row, true);
 				stopWheel(row);
 				release(row);
 				row.width = width; row.scrollWidth = scrollWidth; row.geometry = geometry;
-				row.initialized = true;
 				center(row, current, false, false);
 			}
 			requestPaint(row);
@@ -238,20 +227,14 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 		}, 65);
 	}
 	for (const folder of folders) {
-		folder.root.dataset.folderReady = '';
 		for (const row of folder.rows) {
 			if (row.position) {
 				const position = row.position;
-				position.min = '0';
-				position.max = String(Math.max(0, row.cards.length - 1));
-				position.step = '1';
-				position.disabled = row.cards.length < 2;
 				position.addEventListener('pointerdown', event => {
 					if (!active(folder)) { event.preventDefault(); return; }
 					haltRow(row);
 					row.scrubbing = true;
 					row.scrubIndex = Number(position.value);
-					row.root.dataset.scrubbing = '';
 				}, { signal });
 				position.addEventListener('input', () => {
 					if (!active(folder)) return;
@@ -269,13 +252,12 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 			row.viewport.addEventListener('pointerdown', event => {
 				if (!active(folder) || !event.isPrimary || event.button !== 0) return;
 				folder.cards.forEach(card => delete card.dataset.selected);
-				setPointer(row, event);
 				haltRow(row);
+				setPointer(row, event);
 				row.hoverX = event.clientX; row.hoverY = event.clientY;
-				if (event.pointerType === 'touch') { setPointer(row, event); return; }
+				if (event.pointerType === 'touch') return;
 				row.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: row.viewport.scrollLeft,
-					lastX: event.clientX, lastTime: performance.now(), velocity: 0, horizontal: false,
-					snap: row.viewport.style.scrollSnapType };
+					lastX: event.clientX, lastTime: performance.now(), velocity: 0, horizontal: false };
 			}, { signal, passive: true });
 			row.viewport.addEventListener('pointermove', event => {
 				if (!active(folder)) return;
@@ -291,9 +273,7 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 					if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) { setPointer(row, event); return; }
 					drag.horizontal = true;
 					row.focusTarget = 'center';
-					row.root.dataset.folderDragging = '';
 					row.viewport.dataset.dragging = '';
-					row.viewport.style.scrollSnapType = 'none';
 					row.viewport.setPointerCapture(event.pointerId);
 				}
 				if (event.cancelable) event.preventDefault();
@@ -350,7 +330,7 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 				if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
 				const card = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-folder-card]') : null;
 				if (!card || !row.cards.includes(card) || !active(folder)) return;
-				// Actual articles and photographs use their own links; empty cards only center and magnify.
+				// Keep real photo links native; center empty cards on click.
 				if (card instanceof HTMLAnchorElement) return;
 				event.preventDefault();
 				center(row, row.cards.indexOf(card));
@@ -394,7 +374,6 @@ export function enableContentFolders(tray: HTMLElement): { pause(): void; refres
 		observer.disconnect(); controller.abort();
 		cancelAnimationFrame(frame); frame = 0; dirty.clear();
 	}
-	document.addEventListener('astro:before-swap', dispose, { signal, once: true });
 	if (import.meta.hot) import.meta.hot.dispose(dispose);
 	return {
 		pause() { paused = true; folders.forEach(halt); },

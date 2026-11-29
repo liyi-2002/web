@@ -1,4 +1,4 @@
-export type CalendarDay = { year: number; month: number; day: number; key: string; inMonth: boolean };
+type CalendarDay = { year: number; month: number; day: number; key: string; inMonth: boolean };
 
 export function dateKey(year: number, month: number, day: number) {
 	return `${String(year).padStart(4, '0')}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;

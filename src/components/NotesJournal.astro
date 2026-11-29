@@ -13,7 +13,7 @@ for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf(
 ---
 <section class="journal" data-editorial-index aria-label="手记">
   <header class="journal-heading"><h3>手记</h3><span lang="en" aria-hidden="true">Notes</span></header>
-  <div class="journal-scroll" data-editorial-scroll tabindex={months.size ? 0 : undefined} aria-label="按月份浏览手记">
+  <div class="journal-scroll" data-editorial-scroll tabindex={months.size ? 0 : undefined} role="region" aria-label="按月份浏览手记">
     {months.size ? <div class="journal-paper">
       {Array.from(months, ([month, entries]) => <section class="journal-month">
         <h4><time datetime={month}>{month.slice(0, 4)} 年 {Number(month.slice(5))} 月</time></h4>
@@ -30,6 +30,7 @@ for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf(
       <span class="ribbon"></span><span class="margin-line"></span><span class="ruled"></span>
     </div>}
   </div>
+  {!months.size && <p class="sr-only">暂无手记。</p>}
 </section>
 <style>
   .journal { position:absolute; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr); gap:clamp(.85rem,2.5cqh,1.4rem); padding:clamp(1rem,3.6cqw,2.3rem); color:#f6f2e9; }

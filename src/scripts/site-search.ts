@@ -34,6 +34,7 @@ class SiteSearch extends HTMLElement {
 			});
 		} catch { /* The empty state remains usable if content data is malformed. */ }
 		const index = buildSearchIndex(entries);
+		const dateFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
 		const controller = new AbortController();
 		const { signal } = controller;
 		let filter: SearchFilter = 'all';
@@ -56,12 +57,7 @@ class SiteSearch extends HTMLElement {
 				const li = document.createElement('li');
 				const link = document.createElement('a');
 				link.className = 'search-result';
-				// Only ordinary web destinations can become result links.
-				try {
-					const url = new URL(entry.href, location.href);
-					if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
-					link.href = url.href;
-				} catch { continue; }
+				link.href = entry.href;
 				link.dataset.searchResult = entry.id;
 				const meta = document.createElement('span');
 				meta.className = 'search-result__meta';
@@ -71,7 +67,7 @@ class SiteSearch extends HTMLElement {
 				if (entry.date && Number.isFinite(Date.parse(entry.date))) {
 					const date = document.createElement('time');
 					date.dateTime = entry.date;
-					date.textContent = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' }).format(new Date(entry.date));
+					date.textContent = dateFormat.format(new Date(entry.date));
 					meta.append(date);
 				}
 				const title = document.createElement('span');
@@ -121,6 +117,7 @@ class SiteSearch extends HTMLElement {
 		function open() {
 			if (dialog!.open) { input!.focus(); input!.select(); return; }
 			if (document.querySelector('dialog[open]')) return;
+			if (opened) finishClose();
 			previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : trigger;
 			render();
 			dialog!.showModal();
@@ -138,7 +135,7 @@ class SiteSearch extends HTMLElement {
 		}
 		trigger.addEventListener('click', open, { signal });
 		this.querySelector('[data-search-close]')?.addEventListener('click', close, { signal });
-		dialog.addEventListener('close', finishClose, { signal });
+		dialog.addEventListener('close', () => { if (!dialog.open) finishClose(); }, { signal });
 		dialog.addEventListener('pointerdown', event => { backdropPressed = event.target === dialog && outside(event); }, { signal });
 		dialog.addEventListener('click', event => { if (backdropPressed && event.target === dialog && outside(event)) close(); backdropPressed = false; }, { signal });
 		input.addEventListener('compositionstart', () => { composing = true; }, { signal });

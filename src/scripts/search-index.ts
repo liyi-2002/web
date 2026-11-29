@@ -12,7 +12,7 @@ export type SearchFilter = SearchSection | 'all';
 
 export const searchSectionLabels: Record<SearchSection, string> = { sharing: '分享', notes: '手记', photography: '摄影' };
 
-export function normalizeSearch(value: string) {
+function normalizeSearch(value: string) {
 	return value.normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
 }
 
@@ -22,7 +22,7 @@ export function buildSearchIndex(entries: SearchEntry[]) {
 		title: normalizeSearch(entry.title),
 		tags: entry.tags.map(normalizeSearch),
 		text: normalizeSearch([entry.title, entry.description, ...entry.tags].join(' ')),
-		date: entry.date && Number.isFinite(Date.parse(entry.date)) ? Date.parse(entry.date) : 0,
+		date: entry.date ? Date.parse(entry.date) || 0 : 0,
 	}));
 }
 

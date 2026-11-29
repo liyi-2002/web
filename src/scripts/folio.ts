@@ -153,7 +153,6 @@ function mountGallery(stage: HTMLElement) {
 		if (hasOverlay()) contentFolders.pause();
 		else contentFolders.refresh();
 		dragging.reflow(next.page);
-		stage.dataset.section = next.page.dataset.page;
 		selectNavigation(current);
 		document.title = next.page.dataset.title!;
 		for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
@@ -163,14 +162,18 @@ function mountGallery(stage: HTMLElement) {
 		const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 		if (canonical) {
 			const url = new URL(canonical.href);
-			url.pathname = next.url.pathname;
+			url.pathname = next.page.dataset.href!;
 			canonical.href = url.href;
 			document.querySelector('meta[property="og:url"]')?.setAttribute('content', url.href);
 		}
 		if (push && next.url.href !== location.href) history.pushState(history.state, '', next.url);
 		stage.querySelector('[data-folio-status]')!.textContent = next.page.dataset.label!;
 		if (moveFocus && !hasOverlay()) stage.querySelector<HTMLElement>('.folio-nav a[aria-current]')?.focus({ preventScroll: true });
-		if (next.url.hash) document.getElementById(decodeURIComponent(next.url.hash.slice(1)))?.scrollIntoView({ block: 'nearest' });
+		if (next.url.hash) {
+			let id = next.url.hash.slice(1);
+			try { id = decodeURIComponent(id); } catch { /* Keep a literal percent sign in the ID. */ }
+			document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
+		}
 		revealEntry();
 	}
 	function tick(time: number) {
@@ -220,8 +223,8 @@ function mountGallery(stage: HTMLElement) {
 		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 		const photo = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-open-photo]') : null;
 		if (photo?.dataset.openPhoto) {
-			event.preventDefault();
-			document.dispatchEvent(new CustomEvent('folio:open-photo', { detail: { id: photo.dataset.openPhoto } }));
+			const openPhoto = new CustomEvent('folio:open-photo', { cancelable: true, detail: { id: photo.dataset.openPhoto } });
+			if (!document.dispatchEvent(openPhoto)) event.preventDefault();
 			return;
 		}
 		const link = event.target instanceof Element

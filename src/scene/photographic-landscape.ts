@@ -3,7 +3,7 @@ import {
 	Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from 'three';
 
-/** Subtle depth parallax from a real photograph. This is deliberately a 2.5D backdrop. */
+/** Apply pointer parallax to the background photograph. */
 export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => void {
 	let renderer: WebGLRenderer;
 	try {
@@ -37,7 +37,6 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 			if (disposed) return;
 			ready = true;
 			resize();
-			resume();
 		}, undefined,
 		() => { if (!disposed) { dispose(); canvas.dataset.scene = 'fallback'; } },
 	);
@@ -58,10 +57,8 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 			uniform vec2 uCover, uMotion;
 			varying vec2 vUv;
 			void main() {
-				// Overscan reserves real pixels at every edge throughout the camera movement.
+				// Overscan keeps the image edges outside the viewport.
 				vec2 uv = (vUv - .5) * uCover / 1.035 + .5;
-				// The photograph moves as one plane, preserving its original shapes.
-				// The independent foreground light particles supply the nearer depth layer.
 				uv += uMotion * .42;
 				gl_FragColor = vec4(texture2D(uPhoto, uv).rgb, 1.);
 				#include <colorspace_fragment>
@@ -80,8 +77,6 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		const viewportAspect = width / height;
 		cover.set(Math.min(viewportAspect / imageAspect, 1), Math.min(imageAspect / viewportAspect, 1));
 		renderer.setSize(width, height, false);
-		canvas.dataset.sceneTheme = 'photographic-wellington-stars';
-		canvas.dataset.sceneMode = 'photo-depth-parallax';
 		resume();
 	}
 	function render(now: number) {
@@ -101,7 +96,7 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 			canvas.dataset.scene = 'fallback';
 			return;
 		}
-		// No perpetual WebGL loop while idle; the independent pointer particles remain animated.
+		// Stop rendering when the photo settles.
 		if (pointer.distanceToSquared(target) > .000001) frame = requestAnimationFrame(render);
 	}
 	function resume() {
@@ -141,7 +136,6 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		window.removeEventListener('pageshow', resume);
 		document.removeEventListener('pointerleave', center);
 		document.removeEventListener('visibilitychange', visibility);
-		document.removeEventListener('astro:before-swap', dispose);
 		canvas.removeEventListener('webglcontextlost', lost);
 		canvas.removeEventListener('webglcontextrestored', restored);
 		geometry.dispose(); material.dispose(); photo.dispose(); renderer.dispose();
@@ -153,7 +147,6 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 	window.addEventListener('pageshow', resume);
 	document.addEventListener('pointerleave', center);
 	document.addEventListener('visibilitychange', visibility);
-	document.addEventListener('astro:before-swap', dispose, { once: true });
 	canvas.addEventListener('webglcontextlost', lost);
 	canvas.addEventListener('webglcontextrestored', restored);
 	resize();

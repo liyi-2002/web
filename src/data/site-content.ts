@@ -13,7 +13,7 @@ export type SiteEntry = {
 	updated: Date;
 	href: string;
 	cover?: { image: ImageMetadata; alt: string };
-	photo?: { src: string; thumbnail: string; alt: string; width: number; height: number; camera?: string; location?: string };
+	photo?: { thumbnail: string; alt: string; width: number; height: number; camera?: string; location?: string };
 };
 
 /** One published catalogue feeds the cards, search and recent updates. */
@@ -37,7 +37,7 @@ export async function getSiteContent(): Promise<SiteEntry[]> {
 			id: `photography/${id}`, section: 'photography', title: data.title,
 			description: data.description, tags: data.tags, date: data.date,
 			updated: data.updatedDate ?? data.date, href: full.src,
-			photo: { src: full.src, thumbnail: thumbnail.src, alt: data.alt, width: data.image.width, height: data.image.height, camera: data.camera, location: data.location },
+			photo: { thumbnail: thumbnail.src, alt: data.alt, width: thumbnail.attributes.width, height: thumbnail.attributes.height, camera: data.camera, location: data.location },
 		};
 	}));
 	return [...articles, ...images].sort((a, b) => b.updated.valueOf() - a.updated.valueOf() || a.id.localeCompare(b.id));

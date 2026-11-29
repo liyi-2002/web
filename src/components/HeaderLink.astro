@@ -1,15 +1,13 @@
 ---
 interface Props {
 	href: string;
-	descendantsOf?: string | false;
 }
 
-const { href, descendantsOf = href } = Astro.props;
+const { href } = Astro.props;
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 const destination = href.replace(/\/$/, '') || '/';
-const section = descendantsOf === false ? '' : descendantsOf.replace(/\/$/, '');
 const isCurrentPage = pathname === destination;
-const isActive = isCurrentPage || (section !== '' && pathname.startsWith(section + '/'));
+const isActive = isCurrentPage || (destination !== '/' && pathname.startsWith(destination + '/'));
 ---
 
 <a href={href} class:list={{ active: isActive }} aria-current={isCurrentPage ? 'page' : isActive ? 'location' : undefined}>

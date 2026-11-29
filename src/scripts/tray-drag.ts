@@ -82,35 +82,29 @@ export function enableCardDragging(tray: HTMLElement) {
 			stopped.card.paper.releasePointerCapture(stopped.pointerId);
 		}
 	}
-	function reflow(page?: HTMLElement) {
-		if (!page && tray.hasAttribute('data-transitioning')) return;
+	function reflow(panel: HTMLElement) {
+		const panelCards = cards.filter(card => panel.contains(card.wrapper));
+		if (panel.hidden || !panelCards.length) return;
 		finish(false);
-		const pages = new Set(cards.map(card => card.wrapper.closest<HTMLElement>('[data-page]')!));
-		for (const panel of pages) {
-			if (panel.hidden || (page ? panel !== page : panel.inert)) continue;
-			const transform = panel.style.getPropertyValue('transform');
-			const priority = panel.style.getPropertyPriority('transform');
-			// Paper bounds use the full-size frame, including when it is parked on the orbit.
-			panel.style.setProperty('transform', 'none');
-			try {
-				for (const card of cards) {
-					if (card.wrapper.closest('[data-page]') !== panel) continue;
-					const x = card.width ? card.x * tray.clientWidth / card.width : 0;
-					const y = card.height ? card.y * tray.clientHeight / card.height : 0;
-					const bounds = limits(card);
-					position(card, clamp(x, bounds.minX, bounds.maxX), clamp(y, bounds.minY, bounds.maxY));
-					card.width = tray.clientWidth;
-					card.height = tray.clientHeight;
-				}
-			} finally {
-				if (transform) panel.style.setProperty('transform', transform, priority);
-				else panel.style.removeProperty('transform');
+		const transform = panel.style.transform;
+		// Measure cards at full scale, even when their panel is on the orbit.
+		panel.style.transform = 'none';
+		try {
+			for (const card of panelCards) {
+				const x = card.width ? card.x * tray.clientWidth / card.width : 0;
+				const y = card.height ? card.y * tray.clientHeight / card.height : 0;
+				const bounds = limits(card);
+				position(card, clamp(x, bounds.minX, bounds.maxX), clamp(y, bounds.minY, bounds.maxY));
+				card.width = tray.clientWidth;
+				card.height = tray.clientHeight;
 			}
+		} finally {
+			panel.style.transform = transform;
 		}
 	}
 	function eventCard(event: Event) {
 		const element = event.target instanceof Element ? event.target : null;
-		if (!element || element.closest('[inert], .tray-content, [data-calendar], [data-card-widget], a, button, input, textarea, select, [contenteditable]')) return;
+		if (!element || element.closest('[inert], [data-calendar], [data-card-widget], a, button, input, textarea, select, [contenteditable]')) return;
 		const paper = element.closest<HTMLElement>('.tray-card');
 		return paper ? byPaper.get(paper) : undefined;
 	}
@@ -125,7 +119,7 @@ export function enableCardDragging(tray: HTMLElement) {
 		card.paper.setAttribute('aria-describedby', 'paper-instructions');
 		card.paper.setAttribute('aria-roledescription', '可移动卡纸');
 		card.wrapper.style.zIndex = String(layer);
-		if (card.paper.querySelector('.tray-content, [data-calendar], [data-card-widget]')) {
+		if (card.paper.querySelector('[data-calendar], [data-card-widget]')) {
 			card.paper.dataset.hasContent = '';
 			for (const side of ['top', 'right', 'bottom', 'left']) {
 				const edge = document.createElement('span');
@@ -143,7 +137,6 @@ export function enableCardDragging(tray: HTMLElement) {
 		const card = eventCard(event);
 		if (!card) return;
 		event.preventDefault();
-		bringToFront(card);
 		card.paper.dataset.pointerFocus = '';
 		card.paper.focus({ preventScroll: true });
 		drag = {
@@ -219,9 +212,6 @@ export function enableCardDragging(tray: HTMLElement) {
 	window.addEventListener('blur', () => finish(false));
 	window.addEventListener('pagehide', () => finish(false));
 	document.addEventListener('scroll', () => finish(false), { capture: true, passive: true });
-	const observer = new ResizeObserver(() => reflow());
-	observer.observe(tray);
-	reflow();
 	return { cancel: () => finish(true), reflow };
 }
 

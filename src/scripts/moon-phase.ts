@@ -14,12 +14,8 @@ function orbit(mean: number, eccentricity: number) {
 	return { angle: Math.atan2(y, x) / radians, distance: Math.hypot(x, y) };
 }
 
-/**
- * Geocentric, low-precision phase, independently implemented from orbital formulae:
- * https://www.stjarnhimlen.se/comp/ppcomp.html (sections 3–9).
- * Includes lunar longitude/latitude/distance perturbations; not an observatory ephemeris.
- * Phase is north-up (waxing light on the right); the observer's horizon tilt is omitted.
- */
+/** Approximate geocentric phase using Paul Schlyter's orbital formulae.
+ * https://www.stjarnhimlen.se/comp/ppcomp.html */
 export function moonPhase(date: Date) {
 	const days = (date.getTime() - Date.UTC(1999, 11, 31)) / 86400000;
 	if (!Number.isFinite(days)) throw new RangeError('A valid date is required.');
@@ -56,7 +52,7 @@ export function moonPhase(date: Date) {
 	const illumination = Math.max(0, Math.min(1, (1 + Math.cos(incidence)) / 2));
 	const phase = wrap(longitude - sunLongitude) / 360;
 	const names = ['新月', '蛾眉月', '上弦月', '盈凸月', '满月', '亏凸月', '下弦月', '残月'];
-	return { phase, illumination, name: names[Math.floor((phase + 1 / 16) * 8) % 8], waxing: phase < .5 };
+	return { phase, illumination, name: names[Math.floor((phase + 1 / 16) * 8) % 8] };
 }
 
 const lunarDays = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];

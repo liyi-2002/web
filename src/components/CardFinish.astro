@@ -1,14 +1,11 @@
 ---
 interface Props { shape: string }
 const { shape } = Astro.props;
-const cutEdges: Record<string, string> = {
-	bookmark: 'M.5 .5H99.5V99L50 87L.5 99Z',
-};
 ---
 <span class="card-sheen" aria-hidden="true"></span>
-{cutEdges[shape] && (
+{shape === 'bookmark' && (
 	<svg class="paper-cut-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-		<path d={cutEdges[shape]} vector-effect="non-scaling-stroke" />
+		<path d="M.5 .5H99.5V99L50 87L.5 99Z" vector-effect="non-scaling-stroke" />
 	</svg>
 )}
 

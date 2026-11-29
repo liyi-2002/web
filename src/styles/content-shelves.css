@@ -22,10 +22,9 @@
   min-width: 0;
   min-height: 0;
   container-type: size;
-  --card-width: clamp(9.5rem, 26cqw, 14.5rem);
+  --card-width: clamp(9rem, 27cqw, 14.5rem);
   --item-gap: clamp(.55rem, 1.75cqw, 1.15rem);
 }
-.content-folder[data-kind="photography"] .folder-row { --card-width: clamp(9rem, 27cqw, 14.5rem); }
 .folder-row + .folder-row { border-top: 1px solid #ddd6c328; }
 .folder-viewport {
   position: relative;
@@ -54,16 +53,20 @@
 .shelf-item {
   --card-focus: 0;
   position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: .22rem;
   flex: 0 0 var(--card-width);
   min-width: 0;
-  height: min(79%, 8.6rem);
+  height: min(84%, 9rem);
   margin: 0;
-  padding: 0;
+  padding: .35rem;
   border: 0;
+  border-radius: 2px;
   scroll-snap-align: center;
   overflow: hidden;
   color: #252a29;
-  background: #eae4d6;
+  background: #eae6db;
   box-shadow: 0 3px 9px #03070855;
   z-index: var(--card-depth, 1);
   transform: translate(var(--card-spread, 0px), var(--card-lift, 0px)) scale(calc(.97 + var(--card-focus) * .105));
@@ -76,32 +79,23 @@
 }
 .shelf-item:focus-visible, .shelf-item[data-selected] { outline: 2px solid #ffe8ba; outline-offset: 3px; }
 .folder-viewport[data-dragging] .shelf-item { cursor: grabbing; transition-duration: 35ms; }
-.shelf-item h4 {
+.print-caption h4 {
+  flex: 1;
   margin: 0;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   overflow-wrap: anywhere;
-}
-.shelf-item h4 { font-size: clamp(1rem, 2.6cqw, 1.3rem); line-height: 1.22; font-weight: 400; }
-
-/* Each photograph gets a matte, an undistorted image and a separate caption. */
-[data-kind="photography"] .shelf-item {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: .22rem;
-  height: min(84%, 9rem);
-  padding: .35rem;
-  border-radius: 2px;
-  background: #eae6db;
+  font-size: 1rem;
+  line-height: 1.22;
+  font-weight: 400;
 }
 .print-image { position: relative; display: block; min-height: 0; background: #252c2d; overflow: hidden; }
 .print-image img { width: 100%; height: 100%; object-fit: contain; }
 .print-caption { display: flex; align-items: baseline; gap: .45rem; padding: 0 .18rem; }
-.print-caption h4 { flex: 1; -webkit-line-clamp: 1; font-size: 1rem; }
 .print-caption span { flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: #505650; }
-[data-kind="photography"] [data-blank] { grid-template-rows: 1fr; padding-bottom: .55rem; }
+.shelf-item[data-blank] { grid-template-rows: 1fr; padding-bottom: .55rem; }
 [data-blank] .print-image::before {
   content: '';
   position: absolute;
@@ -146,6 +140,5 @@
   .folder-heading { gap: .55rem; padding-inline: .25rem; }
   .folder-heading h3 { font-size: 1.35rem; }
   .folder-heading > span { font-size: .92rem; }
-  .folder-row { --card-width: clamp(8.6rem, 53cqw, 12rem); }
-  .content-folder[data-kind="photography"] .folder-row { --card-width: clamp(8.5rem, 50cqw, 12rem); }
+  .folder-row { --card-width: clamp(8.5rem, 50cqw, 12rem); }
 }

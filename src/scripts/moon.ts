@@ -1,6 +1,6 @@
 import { lunarDate, moonPhase } from './moon-phase';
 
-/** Procedural silver surface: no photograph, texture download, or tracking request. */
+/** Shade a procedural lunar disc at the current phase. */
 function paintMoon(canvas: HTMLCanvasElement, phase: number) {
 	const context = canvas.getContext('2d');
 	if (!context) return;

@@ -24,7 +24,6 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 	const context = canvas.getContext('2d', { alpha: true });
 	if (!context) return () => {};
 	const lights = createParticleLights();
-	const illumination = { x: 0, y: 0, weights: [0, 0, 0] };
 	const particles: Particle[] = [];
 	const available: number[] = [];
 	const pointer = { x: .32, y: .5, active: false };
@@ -42,7 +41,6 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 	let emissionRate = 100;
 	let emissionCredit = 0;
 	let resizePending = false;
-	let lastPublishedTarget = '';
 
 	function spawn(particle: Particle, warm = 0) {
 		// Uniformly sample the perimeter, just outside the visible area.
@@ -71,7 +69,7 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 		particle.speed = Math.max(45, (distance - 35) / (particle.life * .8));
 		const color = Math.random();
 		particle.color = color < .5 ? 0 : color < .77 ? 1 : 2;
-		particle.size = 4.5 + particle.depth * particle.depth * (particle.depth > .9 ? 15 : 11);
+		particle.size = 6.5 + particle.depth * particle.depth * 8;
 		particle.chase = Math.random() < .42;
 		particle.trail = Math.floor(Math.random() * trail.length);
 		const bend = (Math.random() - .5) * .28;
@@ -122,7 +120,6 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 		available.length = 0;
 		particles.forEach((particle, index) => { if (!particle.active) available.push(index); });
 		initialized = true;
-		canvas.dataset.particleCount = String(capacity);
 	}
 
 	function render(timestamp: number) {
@@ -156,16 +153,6 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 			spawn(particles[available.pop()!]);
 		}
 		context!.clearRect(0, 0, width, height);
-		// Very broad, faint bloom follows the light actually present, not the pointer itself.
-		const bloomSize = Math.min(330, width * .85);
-		for (let color = 0; color < 3; color++) {
-			context!.globalAlpha = Math.min(.12, illumination.weights[color] * .008);
-			context!.drawImage(lights.bloom[color], illumination.x - bloomSize / 2, illumination.y - bloomSize / 2, bloomSize, bloomSize);
-			illumination.weights[color] = 0;
-		}
-		let lightX = 0;
-		let lightY = 0;
-		let lightWeight = 0;
 		for (let index = 0; index < particles.length; index++) {
 			const particle = particles[index];
 			if (!particle.active) continue;
@@ -199,26 +186,23 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 			const fadeAge = Math.min(1, (particle.life - particle.age) / .65);
 			const fadeArrival = Math.min(1, Math.max(0, (distance - arrivalRadius) / 28));
 			const shimmer = .9 + Math.sin(time * 1.3 + particle.phase) * .1;
-			const alpha = (.68 + particle.depth * .3) * fadeIn * fadeAge * fadeArrival * shimmer;
+			const alpha = (.83 + particle.depth * .15) * fadeIn * fadeAge * fadeArrival * shimmer;
 			const focusLevel = particle.depth > .89 ? 2 : particle.depth < .22 || particle.depth > .76 ? 1 : 0;
-			const sprite = lights.sources[particle.color][focusLevel];
-			const size = particle.size * (focusLevel === 2 ? 1.6 : 1.1);
-			const contribution = Math.max(0, 1 - distance / 150) * alpha;
-			lightX += particle.x * contribution;
-			lightY += particle.y * contribution;
-			lightWeight += contribution;
-			illumination.weights[particle.color] += contribution;
-			if (chasing && speed > 260) {
-				const wake = Math.min(.025, 18 / speed);
-				context!.globalAlpha = alpha * .22;
-				context!.drawImage(sprite, particle.x - particle.vx * wake - size / 2, particle.y - particle.vy * wake - size / 2, size, size);
-			}
+			const sprite = lights[particle.color][focusLevel];
+			const size = particle.size;
 			context!.globalAlpha = alpha;
-			context!.drawImage(sprite, particle.x - size / 2, particle.y - size / 2, size, size);
-		}
-		if (lightWeight > 0) {
-			illumination.x = lightX / lightWeight;
-			illumination.y = lightY / lightWeight;
+			const velocity = chasing ? Math.hypot(particle.vx, particle.vy) : 0;
+			if (velocity > 320) {
+				// Lengthen a single exposure along its actual motion, including through turns.
+				const stretch = Math.min(.8, (velocity - 320) / 1200);
+				context!.save();
+				context!.translate(particle.x, particle.y);
+				context!.rotate(Math.atan2(particle.vy, particle.vx));
+				context!.drawImage(sprite, -size * (.5 + .6 * stretch), -size / 2, size * (1 + stretch), size);
+				context!.restore();
+			} else {
+				context!.drawImage(sprite, particle.x - size / 2, particle.y - size / 2, size, size);
+			}
 		}
 		context!.globalAlpha = 1;
 		frame = requestAnimationFrame(render);
@@ -239,14 +223,10 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 		pointer.x = clamp(event.clientX / width, 0, 1);
 		pointer.y = clamp(event.clientY / height, 0, 1);
 		pointer.active = true;
-		const published = `${Math.round(pointer.x * 100)},${Math.round(pointer.y * 100)}`;
-		if (published !== lastPublishedTarget) {
-			canvas.dataset.swarmTarget = published;
-			lastPublishedTarget = published;
-		}
 	}
 	function releasePointer(event: PointerEvent) {
-		if (event.pointerType === 'touch' || event.type === 'pointercancel' || (event.type === 'pointerout' && !event.relatedTarget)) {
+		if (!event.isPrimary) return;
+		if ((event.type === 'pointerup' && event.pointerType === 'touch') || event.type === 'pointercancel' || (event.type === 'pointerout' && !event.relatedTarget)) {
 			pointer.active = false;
 		}
 	}
@@ -267,8 +247,6 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 	window.addEventListener('pageshow', pageShow);
 	document.addEventListener('visibilitychange', visibility);
 	resize();
-	canvas.dataset.swarm = 'ready';
-	canvas.dataset.swarmMode = 'stream-follow';
 	start();
 	return () => {
 		disposed = true;
@@ -284,10 +262,6 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 		window.removeEventListener('pageshow', pageShow);
 		document.removeEventListener('visibilitychange', visibility);
 		context!.clearRect(0, 0, width, height);
-		delete canvas.dataset.swarm;
-		delete canvas.dataset.swarmMode;
-		delete canvas.dataset.particleCount;
-		delete canvas.dataset.swarmTarget;
 	};
 }
 

@@ -1,14 +1,5 @@
 ---
-interface Photo {
-	id: string;
-	title: string;
-	src: string;
-	alt: string;
-	description?: string;
-	date?: string;
-	camera?: string;
-	location?: string;
-}
+import type { Photo } from '../scripts/photo-lightbox';
 interface Props { photos: Photo[] }
 const { photos } = Astro.props;
 const photoData = JSON.stringify(photos).replace(/</g, '\\u003c');
