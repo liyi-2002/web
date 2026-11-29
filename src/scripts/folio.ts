@@ -1,5 +1,5 @@
 import { enableCardDragging } from './tray-drag';
-import { enableContentLoops } from './content-loop';
+import { enableContentFolders } from './content-folder';
 
 type Destination = { page: HTMLElement; index: number; url: URL };
 type Navigation = Destination & { push: boolean };
@@ -17,12 +17,28 @@ function mountGallery(stage: HTMLElement) {
 		endpoint: group.querySelector<SVGCircleElement>('[data-orbit-endpoint]')!,
 	}));
 	const dragging = enableCardDragging(tray);
-	const contentLoops = enableContentLoops(tray);
+	const contentFolders = enableContentFolders(tray);
 	let pendingEntry: { section: string; id: string } | null = null;
 	const hasOverlay = () => Boolean(document.querySelector('dialog[open]'));
 	function revealEntry() {
 		if (!pendingEntry || hasOverlay()) return;
-		if (contentLoops.select(pendingEntry.section, pendingEntry.id)) pendingEntry = null;
+		const page = pages.find(candidate => candidate.dataset.page === pendingEntry?.section);
+		if (!page || page.inert || document.hidden) return;
+		const entry = Array.from(page.querySelectorAll<HTMLAnchorElement>('[data-editorial-index] a[data-entry-id]'))
+			.find(link => link.dataset.entryId === pendingEntry?.id);
+		if (entry) {
+			entry.focus({ preventScroll: true });
+			// Reveal the result inside the index without moving the orbit or the whole page.
+			for (let parent = entry.parentElement; parent && parent !== page; parent = parent.parentElement) {
+				if (!parent.hasAttribute('data-editorial-scroll') || parent.scrollHeight <= parent.clientHeight) continue;
+				const region = parent.getBoundingClientRect();
+				const item = entry.getBoundingClientRect();
+				if (item.top < region.top || item.bottom > region.bottom) parent.scrollTop += item.top - region.top - 8;
+			}
+			pendingEntry = null;
+			return;
+		}
+		if (contentFolders.select(pendingEntry.section, pendingEntry.id)) pendingEntry = null;
 	}
 	let current = pages.findIndex(page => !page.hidden);
 	let phase = current;
@@ -90,6 +106,8 @@ function mountGallery(stage: HTMLElement) {
 			const y = anchorY + halfWidth * scale * Math.sin(tilt) - height / 2;
 			const transform = 'translate3d(' + x + 'px, ' + y + 'px, 0) rotate(' + sine * 8 + 'deg) scale(' + scale + ')';
 			const opacity = String(Math.pow(front, 2.2));
+			// Keep the adjacent frames visible while their text and light paper recede.
+			page.style.setProperty('--orbit-content-opacity', String(front * front));
 			const zIndex = String(Math.round(front * 1000));
 			// A fading ancestor would isolate a nested backdrop filter from the sky.
 			// Sibling glass and content share the same pose, depth and fade in this frame.
@@ -132,8 +150,8 @@ function mountGallery(stage: HTMLElement) {
 		tray.removeAttribute('aria-busy');
 		setInteraction(current);
 		drawOrbit();
-		if (hasOverlay()) contentLoops.pause();
-		else contentLoops.refresh();
+		if (hasOverlay()) contentFolders.pause();
+		else contentFolders.refresh();
 		dragging.reflow(next.page);
 		stage.dataset.section = next.page.dataset.page;
 		selectNavigation(current);
@@ -184,7 +202,7 @@ function mountGallery(stage: HTMLElement) {
 		if (!target && next.index === current) return;
 		dragging.cancel();
 		restoreFocus ||= tray.contains(document.activeElement);
-		contentLoops.pause();
+		contentFolders.pause();
 		target = { ...next, push };
 		goal = nearestPhase(next.index);
 		setInteraction(null);
@@ -224,12 +242,12 @@ function mountGallery(stage: HTMLElement) {
 		if (!next) return;
 		event.preventDefault();
 		pendingEntry = { section: detail.section, id: detail.id };
-		if (next.index === current && !target) { contentLoops.refresh(); revealEntry(); }
+		if (next.index === current && !target) { contentFolders.refresh(); revealEntry(); }
 		else request(next);
 	});
 	document.addEventListener('folio:overlay', () => {
-		if (hasOverlay()) { dragging.cancel(); contentLoops.pause(); }
-		else if (!target) { contentLoops.refresh(); revealEntry(); }
+		if (hasOverlay()) { dragging.cancel(); contentFolders.pause(); }
+		else if (!target) { contentFolders.refresh(); revealEntry(); }
 	});
 	// A selection can wait while its chapter is blurred or temporarily unmeasured.
 	window.addEventListener('focus', revealEntry);

@@ -6,7 +6,7 @@ import SiteLayout from './SiteLayout.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage, section } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, section } = Astro.props;
 ---
 
 <SiteLayout title={title} description={description} image={heroImage}>
@@ -29,7 +29,7 @@ const { title, description, pubDate, updatedDate, heroImage, section } = Astro.p
 				widths={[560, 880, 1200]}
 				sizes="(max-width: 55rem) 90vw, 53rem"
 				src={heroImage}
-				alt=""
+				alt={heroImageAlt ?? ''}
 			/>
 		)}
 		<div class="prose">

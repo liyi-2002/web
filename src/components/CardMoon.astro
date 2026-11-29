@@ -1,8 +1,7 @@
 <folio-moon class="moon-bookmark" data-moon role="img" aria-label="今日月相">
 	<canvas class="moon-bookmark__disc" width="160" height="160" aria-hidden="true"></canvas>
 	<span class="moon-bookmark__phase" data-moon-phase aria-hidden="true">月相</span>
-	<span class="moon-bookmark__fraction" data-moon-fraction aria-hidden="true"></span>
-	<span class="moon-bookmark__rule" aria-hidden="true"></span>
+	<span class="moon-bookmark__fraction" data-moon-fraction aria-hidden="true" title="月面照明比例"></span>
 	<span class="moon-bookmark__lunar" aria-hidden="true"><span data-lunar-month></span><span data-lunar-day></span></span>
 	<noscript><span class="moon-bookmark__fallback">今日月相</span></noscript>
 </folio-moon>
@@ -10,23 +9,25 @@
 <script>
 	import '../scripts/moon';
 </script>
-
 <style>
 	.moon-bookmark {
-		position: absolute; inset: 22% .2rem 14%; display: flex; flex-direction: column; align-items: center;
-		justify-content: flex-start; gap: .2rem; color: #eeede7; font: 400 .875rem/1.15 var(--site-font);
-		text-align: center; text-shadow: 0 1px 5px #000; pointer-events: none; user-select: none;
+		position: absolute;
+		inset: 1.65rem .25rem 14%;
+		container-type: size;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: .22rem;
+		color: #f4f0e5;
+		text-align: center;
+		line-height: 1.1;
+		pointer-events: none;
+		user-select: none;
 	}
-	.moon-bookmark__disc { display: block; width: min(100%, 2.6rem); height: auto; aspect-ratio: 1; flex: none; filter: drop-shadow(0 0 5px #ffffff14); }
-	.moon-bookmark__phase { white-space: nowrap; }
-	.moon-bookmark__fraction { color: #d8d7d1; font: 400 .875rem/1 'Times New Roman', Times, serif; white-space: nowrap; }
-	.moon-bookmark__rule { flex: none; width: .75rem; height: 1px; margin-block: .1rem; background: #ffffff29; }
-	.moon-bookmark__lunar { display: grid; gap: .15rem; color: #dcd6c5; white-space: nowrap; }
-	.moon-bookmark__fallback { line-height: 1.3; }
-	@media (max-width: 720px) {
-		.moon-bookmark { gap: .1rem; }
-		.moon-bookmark__disc { width: 1.75rem; }
-		.moon-bookmark__rule { margin-block: .05rem; }
-		.moon-bookmark__lunar { gap: .05rem; }
-	}
+	.moon-bookmark__disc { display: block; flex: none; width: min(62cqw, 32cqh, 4rem); height: auto; aspect-ratio: 1; filter: drop-shadow(0 2px 6px #090b0e80); }
+	.moon-bookmark__phase { font-size: clamp(.87rem, 20cqw, 1.13rem); white-space: nowrap; }
+	.moon-bookmark__fraction { color: #dcceac; font: 400 clamp(.85rem, 16cqw, 1rem)/1 'Times New Roman', Times, serif; }
+	.moon-bookmark__lunar { display: flex; justify-content: center; flex-wrap: wrap; border-top: 1px solid #d7d3bd47; margin-top: .12rem; padding-top: .3rem; color: #dddcd2; font-size: clamp(.77rem, 15cqw, .94rem); }
+	.moon-bookmark__lunar > span { white-space: nowrap; }
 </style>

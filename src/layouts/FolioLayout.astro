@@ -2,7 +2,9 @@
 import SiteLayout from './SiteLayout.astro';
 import CardFinish from '../components/CardFinish.astro';
 import PaperPin from '../components/PaperPin.astro';
-import ContentLoop from '../components/ContentLoop.astro';
+import ContentFolder from '../components/ContentFolder.astro';
+import SharingIndex from '../components/SharingIndex.astro';
+import NotesJournal from '../components/NotesJournal.astro';
 import CardCalendar from '../components/CardCalendar.astro';
 import RecentUpdates from '../components/RecentUpdates.astro';
 import CardMoon from '../components/CardMoon.astro';
@@ -125,8 +127,12 @@ const { title, description, current } = Astro.props;
 							{card.id === 'bookmark' && <CardMoon />}
 						</div>
 					</div>
-					)) : (
-						<ContentLoop section={key} label={label} items={entries.filter(entry => entry.section === key)} />
+					)) : key === 'sharing' ? (
+						<SharingIndex items={entries.filter(entry => entry.section === key)} />
+					) : key === 'notes' ? (
+						<NotesJournal items={entries.filter(entry => entry.section === key)} />
+					) : (
+						<ContentFolder items={entries.filter(entry => entry.section === key)} />
 					)}
 				</section>
 				</>

@@ -1,55 +1,90 @@
-/* Clear, neutral surfaces leave the night sky visible through each silhouette. */
-.tray-card-wrap[data-tone="mist"] { --night-paper: #05070933; }
-.tray-card-wrap[data-tone="smoke"] { --night-paper: #03040545; }
-.tray-card-wrap[data-tone="pearl"] { --night-paper: #0b0c0e26; }
-.tray-card-wrap[data-card] {
+/* The three pinned pieces share an inset, with distinct surfaces for each task. */
+[data-page="home"] {
+	--home-gutter: clamp(.85rem, 4cqw, 2.75rem);
+	--home-gap: clamp(.65rem, 2.1cqw, 1.75rem);
+	--home-top: .9rem;
+	--home-top-height: min(13rem, calc((100cqh - var(--home-top) - var(--home-gutter) - var(--home-gap)) * .41));
+	--home-moon-width: clamp(4.5rem, 23cqw, 7rem);
+}
+[data-page="home"] .tray-card-wrap {
 	left: var(--card-x);
 	top: var(--card-y);
 	width: var(--card-width);
-	aspect-ratio: var(--card-ratio);
+	height: var(--card-height);
 }
-.tray-card-wrap[data-card] .tray-card { --paper-angle: var(--card-angle, 0deg); position: relative; }
-.tray-card::before, .tray-card::after { pointer-events: none; }
-.folio-site.has-moonlit-valley .tray-card-wrap[data-card] .tray-card {
-	background-image:
-		linear-gradient(116deg, #ffffff0d, transparent 34%, transparent 76%, #ffffff03),
-		radial-gradient(ellipse at 5% 0%, #ffffff05, transparent 60%);
-	box-shadow: inset 0 1px 0 #ffffff12, inset 1px 0 0 #ffffff05,
-		0 1px 2px #00000014, 5px 12px 24px -16px #00000052;
+[data-page="home"] .tray-card {
+	position: relative;
+	--paper-angle: var(--card-angle, 0deg);
 }
-/* The wrapper casts the shadow so cut silhouettes retain their depth. */
-.tray-card-wrap:has(.tray-card--bookmark) {
-	filter: drop-shadow(0 1px 1px #0000001a) drop-shadow(3px 7px 9px #00000026);
+.folio-site.has-moonlit-valley [data-page="home"] .tray-card {
+	background: var(--home-card-surface);
+	border: 1px solid var(--home-card-edge);
+	border-radius: .45rem;
+	box-shadow: inset 0 1px 0 #ffffff12, 0 2px 4px #080a0e30, 0 16px 28px -17px #030406d9;
 }
-.folio-site.has-moonlit-valley .tray-card-wrap[data-card][data-dragging] .tray-card {
-	box-shadow: inset 0 1px 0 #ffffff29, 0 0 0 1px #ffffff12,
-		8px 20px 32px -18px #00000070;
+.folio-site.has-moonlit-valley [data-page="home"] [data-dragging] .tray-card {
+	box-shadow: inset 0 1px 0 #ffffff20, 0 20px 33px -11px #020303ab;
 }
-.tray-card.tray-card--pinned { border-radius: .2rem; }
-.tray-card--pinned::before {
-	content: ''; position: absolute; inset: 1px; border-radius: inherit;
-	border-top: 1px solid #ffffff12; border-left: 1px solid #ffffff05;
+[data-page="home"] [data-card="letter"] {
+	--card-x: var(--home-gutter);
+	--card-y: var(--home-top);
+	--card-width: calc(100% - var(--home-gutter) * 2 - var(--home-gap) - var(--home-moon-width));
+	--card-height: var(--home-top-height);
+	--home-card-surface: linear-gradient(135deg, #323c3eec, #222b2ee8 55%, #1e2629ed);
+	--home-card-edge: #c0c9c447;
 }
-.tray-card--pinned::after {
-	content: ''; position: absolute; left: 8%; right: 8%; bottom: 1px; height: 6%;
-	background: radial-gradient(ellipse at bottom, #00000012, transparent 70%);
+[data-page="home"] [data-card="postcard"] {
+	--card-x: var(--home-gutter);
+	--card-y: calc(var(--home-top) + var(--home-top-height) + var(--home-gap));
+	--card-width: calc(100% - 2 * var(--home-gutter));
+	--card-height: min(21rem, calc(100% - var(--card-y) - var(--home-gutter)));
+	--home-card-surface: linear-gradient(142deg, #ede8dced, #e3deceef 75%, #dcd5c7f2);
+	--home-card-edge: #f5f0e4b3;
 }
-.tray-card.tray-card--bookmark {
+[data-page="home"] [data-card="bookmark"] {
+	--card-x: calc(100% - var(--home-gutter) - var(--home-moon-width));
+	--card-y: var(--home-top);
+	--card-width: var(--home-moon-width);
+	--card-height: var(--home-top-height);
+	--home-card-surface: linear-gradient(128deg, #394043, #282e32 61%, #262c30);
+	--home-card-edge: #9b9d8e5c;
+	filter: drop-shadow(2px 5px 5px #03040545);
+}
+.folio-site.has-moonlit-valley [data-page="home"] .tray-card--bookmark {
 	clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 87%, 0 100%);
-	border-radius: .25rem .25rem 0 0;
+	border-radius: .35rem .35rem 0 0;
 }
-.tray-card--bookmark::after {
-	content: ''; position: absolute; inset: 22% 13% 15%; border-inline: 1px solid #ffffff12;
+[data-page="home"] .paper-pin {
+	top: clamp(.5rem, 1.8cqh, .95rem);
+}
+[data-page="home"] [data-card="letter"] .paper-pin {
+	left: auto;
+	right: .8rem;
+	transform: none;
 }
 
-/* The home page keeps its movable, pinned paper composition. */
-[data-page="home"] { --home-calendar-width: min(calc(100cqw - 2.5rem), max(17rem, min(41cqw, 49cqh))); }
-[data-page="home"] [data-card="letter"] { --card-x: 5.5%; --card-y: 7%; --card-width: min(43cqw, 43cqh); --card-ratio: .78; --card-angle: -5deg; }
-[data-page="home"] [data-card="postcard"] { --card-x: 35%; --card-y: 22%; --card-width: var(--home-calendar-width); --card-ratio: 1.45; --card-angle: 6deg; }
-[data-page="home"] [data-card="bookmark"] { --card-x: calc(35% + var(--home-calendar-width) + 1rem); --card-y: 23.5%; --card-width: max(4rem, min(10cqw, 12cqh)); --card-ratio: .32; --card-angle: 6deg; }
-
-@media (max-width: 720px) {
-	[data-page="home"] [data-card="letter"] { --card-x: 6%; --card-y: .75rem; --card-width: calc(100cqw - 7rem); --card-angle: -3deg; height: 10.5rem; aspect-ratio: auto; }
-	[data-page="home"] [data-card="postcard"] { --card-x: calc((100cqw - min(17rem, calc(100cqw - 2.5rem))) / 2); --card-y: calc(100% - 13.25rem); --card-width: min(17rem, calc(100cqw - 2.5rem)); --card-angle: 2deg; height: 12rem; aspect-ratio: auto; }
-	[data-page="home"] [data-card="bookmark"] { --card-x: calc(100% - 5.5rem); --card-y: .75rem; --card-width: 4rem; height: 10rem; aspect-ratio: auto; }
+@media (min-width: 721px) {
+	[data-page="home"] { --home-top: clamp(3.25rem, 10cqh, 4.5rem); }
+}
+@container (min-width: 40rem) {
+	[data-page="home"] [data-card="letter"] {
+		--card-x: 5%;
+		--card-y: 13%;
+		--card-width: 28%;
+		--card-height: clamp(11rem, 49cqh, 19rem);
+		--card-angle: -1.5deg;
+	}
+	[data-page="home"] [data-card="postcard"] {
+		--card-x: 36%;
+		--card-y: 24%;
+		--card-width: 44%;
+		--card-height: clamp(12rem, 49cqh, 19.5rem);
+	}
+	[data-page="home"] [data-card="bookmark"] {
+		--card-x: 82%;
+		--card-y: 28%;
+		--card-width: 12%;
+		--card-height: clamp(10.5rem, 38cqh, 15.5rem);
+		--card-angle: 1deg;
+	}
 }

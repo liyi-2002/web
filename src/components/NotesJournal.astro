@@ -1,0 +1,56 @@
+---
+import type { SiteEntry } from '../data/site-content';
+
+interface Props { items: SiteEntry[] }
+const months = new Map<string, SiteEntry[]>();
+const { items } = Astro.props;
+for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.id.localeCompare(b.id))) {
+  const month = entry.date.toISOString().slice(0, 7);
+  const group = months.get(month);
+  if (group) group.push(entry);
+  else months.set(month, [entry]);
+}
+---
+<section class="journal" data-editorial-index aria-label="手记">
+  <header class="journal-heading"><h3>手记</h3><span lang="en" aria-hidden="true">Notes</span></header>
+  <div class="journal-scroll" data-editorial-scroll tabindex={months.size ? 0 : undefined} aria-label="按月份浏览手记">
+    {months.size ? <div class="journal-paper">
+      {Array.from(months, ([month, entries]) => <section class="journal-month">
+        <h4><time datetime={month}>{month.slice(0, 4)} 年 {Number(month.slice(5))} 月</time></h4>
+        <ol>
+          {entries.map(entry => <li>
+            <a href={entry.href} data-entry-id={entry.id}>
+              <time class="journal-day" datetime={entry.date.toISOString().slice(0, 10)}>{String(entry.date.getUTCDate()).padStart(2, '0')}</time>
+              <div><h5>{entry.title}</h5>{entry.description && <p>{entry.description}</p>}</div>
+            </a>
+          </li>)}
+        </ol>
+      </section>)}
+    </div> : <div class="journal-paper journal-blank" aria-hidden="true">
+      <span class="ribbon"></span><span class="margin-line"></span><span class="ruled"></span>
+    </div>}
+  </div>
+</section>
+<style>
+  .journal { position:absolute; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr); gap:clamp(.85rem,2.5cqh,1.4rem); padding:clamp(1rem,3.6cqw,2.3rem); color:#f6f2e9; }
+  .journal-heading { display:flex; align-items:baseline; gap:.8rem; border-bottom:1px solid #ddd6c344; padding-bottom:.65rem; }
+  .journal-heading h3 { font-size:clamp(1.45rem,3.7cqw,2.1rem); font-weight:400; letter-spacing:.07em; }
+  .journal-heading span { color:#d3c8b4; font:italic 1rem/1 'Times New Roman',serif; }
+  .journal-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#918776 #171d21; outline-offset:2px; }
+  .journal-paper { position:relative; width:100%; min-height:100%; border-inline-start:.38rem solid #717d68; border-radius:2px 5px 5px 2px; padding:clamp(1.4rem,5cqw,3rem); background:#ece8dc; color:#30372e; }
+  .journal-month + .journal-month { margin-top:2rem; }
+  .journal-month h4 { margin:0; padding-bottom:.55rem; border-bottom:1px solid #88857066; font-weight:400; font-size:1.3rem; }
+  .journal-month ol { list-style:none; padding:0; margin:0; }
+  .journal-month li + li { border-top:1px solid #aaa69355; }
+  .journal-month a { display:grid; grid-template-columns:2.4rem minmax(0,1fr); padding:.95rem .3rem; gap:.65rem; text-decoration:none; }
+  .journal-month a:is(:hover,:focus) { background:#dedfce; }
+  .journal-month a:focus { outline:2px solid #626d54; outline-offset:-2px; }
+  .journal-day { color:#57634e; font:1.45rem/1.15 'Times New Roman',serif; }
+  .journal-month h5 { margin:0; font:400 1.13rem/1.35 var(--site-font); overflow-wrap:anywhere; }
+  .journal-month p { color:#545849; font-size:.96rem; line-height:1.45; margin-top:.25rem; overflow-wrap:anywhere; }
+  .journal-blank { overflow:hidden; height:100%; background:linear-gradient(90deg,#c9c4b4 0,#eae5d7 .8rem,#efeadd 7%,#eee9dc); }
+  .ribbon { position:absolute; right:9%; top:0; width:clamp(.8rem,2.8cqw,1.4rem); height:clamp(1.9rem,9cqh,3rem); background:#6c7862; clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%); }
+  .ruled { position:absolute; inset:20% 7% 8%; background:repeating-linear-gradient(0deg,transparent 0 calc(2rem - 1px),#a69e8245 calc(2rem - 1px) 2rem); }
+  .margin-line { position:absolute; left:18%; inset-block:11% 6%; border-left:1px solid #ac73634d; }
+  @media(max-width:720px){.journal{padding:.9rem .8rem .75rem}.journal-paper{padding:1.4rem .9rem}.journal-heading h3{font-size:1.35rem}.journal-month a{grid-template-columns:1.8rem minmax(0,1fr)}}
+</style>

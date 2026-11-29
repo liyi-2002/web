@@ -10,7 +10,7 @@ export async function GET(context) {
 		site: context.site,
 		items: posts.map((post) => ({
 			...post.data,
-			link: `/${post.data.section}/${post.id}/`,
+			link: post.data.externalUrl ?? `/${post.data.section}/${post.id}/`,
 		})),
 	});
 }

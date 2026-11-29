@@ -11,12 +11,17 @@ const blog = defineCollection({
 			title: z.string(),
 			description: z.string(),
 			section: z.enum(['sharing', 'notes']).default('notes'),
+			externalUrl: z.url({ protocol: /^https?$/ }).optional(),
 			tags: z.array(z.string()).default([]),
 			draft: z.boolean().default(false),
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			heroImageAlt: z.string().optional(),
+		}).refine(data => !data.externalUrl || data.section === 'sharing', {
+			message: '外部原文链接仅用于分享栏目',
+			path: ['externalUrl'],
 		}),
 });
 

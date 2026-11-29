@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 
 export type ContentSection = 'sharing' | 'notes' | 'photography';
 export type SiteEntry = {
@@ -11,6 +12,7 @@ export type SiteEntry = {
 	date: Date;
 	updated: Date;
 	href: string;
+	cover?: { image: ImageMetadata; alt: string };
 	photo?: { src: string; thumbnail: string; alt: string; width: number; height: number; camera?: string; location?: string };
 };
 
@@ -23,7 +25,8 @@ export async function getSiteContent(): Promise<SiteEntry[]> {
 	const articles: SiteEntry[] = posts.map(({ id, data }) => ({
 		id: `${data.section}/${id}`, section: data.section, title: data.title,
 		description: data.description, tags: data.tags, date: data.pubDate,
-		updated: data.updatedDate ?? data.pubDate, href: `/${data.section}/${id}/`,
+		cover: data.heroImage ? { image: data.heroImage, alt: data.heroImageAlt ?? '' } : undefined,
+		updated: data.updatedDate ?? data.pubDate, href: data.externalUrl ?? `/${data.section}/${id}/`,
 	}));
 	const images: SiteEntry[] = await Promise.all(photos.map(async ({ id, data }) => {
 		const [full, thumbnail] = await Promise.all([

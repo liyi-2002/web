@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import type { SiteEntry } from '../data/site-content';
+
+interface Props { items: SiteEntry[] }
+const { items } = Astro.props;
+const [lead, ...archive] = [...items].sort((a, b) => b.date.getTime() - a.date.getTime());
+const dateText = (date: Date) => date.toISOString().slice(0, 10).replaceAll('-', '.');
+const LeadElement = lead ? 'a' : 'div';
+---
+
+<section class="sharing-index" data-editorial-index aria-label="分享文章">
+  <header class="section-title"><h3>分享</h3><span lang="en" aria-hidden="true">Sharing</span></header>
+  <div class="reading-area" data-editorial-scroll>
+    <div class:list={['spread', { 'spread--single': lead && !archive.length }]}>
+      <LeadElement class:list={['lead', { 'lead--photo': lead?.cover }]} href={lead?.href} data-entry-id={lead?.id}
+        aria-label={lead?.title} aria-hidden={lead ? undefined : 'true'}>
+        {lead?.cover ? (
+          <Image class="cover-photo" src={lead.cover.image} alt={lead.cover.alt}
+            width={Math.min(1088, lead.cover.image.width)}
+            widths={[360, 544, 816, 1088]} sizes="(max-width: 36rem) 90vw, 34rem"
+            format="webp" quality={85} />
+        ) : <div class="cover-art" aria-hidden="true"></div>}
+        {lead && <div class="lead-copy">
+          <time datetime={lead.date.toISOString()}>{dateText(lead.date)}</time>
+          <h4>{lead.title}</h4>
+          {lead.description && <p>{lead.description}</p>}
+        </div>}
+      </LeadElement>
+      {archive.length > 0 && <section class="catalog" aria-labelledby="sharing-catalog-title">
+        <h4 id="sharing-catalog-title">文章目录</h4>
+        <ul>
+          {archive.map(entry => <li>
+            <a href={entry.href} data-entry-id={entry.id} aria-label={entry.title}>
+              <time datetime={entry.date.toISOString()}>{dateText(entry.date)}</time>
+              <strong>{entry.title}</strong>
+              {entry.description && <p>{entry.description}</p>}
+            </a>
+          </li>)}
+        </ul>
+      </section>}
+      {!lead && <div class="catalog catalog--empty" aria-hidden="true">
+        <div class="blank-entry"><i></i><i></i></div>
+        <div class="blank-entry"><i></i><i></i></div>
+      </div>}
+    </div>
+    {!lead && <p class="sr-only">暂无分享文章。</p>}
+  </div>
+</section>
+
+<style>
+  .sharing-index {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: clamp(1rem, 3.6cqw, 2.3rem);
+    color: #f6f2e9;
+  }
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: .8rem;
+    padding-bottom: clamp(.55rem, 1.8cqh, .9rem);
+    border-bottom: 1px solid #ddd6c344;
+  }
+  .section-title h3 { font-size: clamp(1.45rem, 3.7cqw, 2.1rem); font-weight: 400; letter-spacing: .07em; }
+  .section-title span { font: italic 1rem/1 'Times New Roman', serif; color: #d3c8b4; }
+  .reading-area {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #8d9184 transparent;
+    scroll-padding-block: .5rem;
+  }
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.25rem, 4.7cqw, 3rem);
+    padding: clamp(1rem, 3.6cqh, 2rem) .35rem .65rem;
+  }
+  .spread--single { grid-template-columns: minmax(0, min(100%, 34rem)); }
+  .lead {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: end;
+    min-width: 0;
+    min-height: clamp(13rem, 62cqh, 28rem);
+    overflow: hidden;
+    border: 1px solid #a4b7a176;
+    border-radius: 3px 6px 6px 3px;
+    background:
+      linear-gradient(90deg, #84a19338 0, #192e296e .32rem, transparent .62rem),
+      linear-gradient(145deg, #4f6b5d, #314c41 68%, #2d453b);
+    color: #fff9ed;
+    text-decoration: none;
+    box-shadow: 0 7px 16px -10px #0009;
+  }
+  .cover-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    border-left: 1px solid #d5ccb348;
+    margin-left: .7rem;
+  }
+  .cover-art::before, .cover-art::after {
+    content: '';
+    position: absolute;
+    top: -42%;
+    left: 26%;
+    width: 112%;
+    aspect-ratio: 1;
+    border: 1px solid #d2d0a95e;
+    border-radius: 50%;
+  }
+  .cover-art::after { top: -35%; left: 34%; }
+  .lead--photo {
+    background: #171a1d;
+    border-color: #e6dfd257;
+  }
+  .cover-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lead-copy {
+    width: 100%;
+    padding: 2.1rem clamp(1rem, 3cqw, 2.1rem) clamp(1.2rem, 3.5cqh, 2rem);
+    background: linear-gradient(transparent, #233c32e0 38%);
+    overflow-wrap: anywhere;
+  }
+  .lead time, .catalog time { display: block; font: .8rem/1.3 'Times New Roman', serif; letter-spacing: .06em; }
+  .lead--photo .lead-copy {
+    background: linear-gradient(transparent, #0b1016cc 43%, #0b1016f2);
+  }
+  .lead time { margin-bottom: .55rem; color: #e5dfc8; }
+  .lead h4 { margin: 0; font-size: clamp(1.4rem, 4cqw, 2.15rem); line-height: 1.22; font-weight: 400; }
+  .lead p, .catalog p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .lead p { margin-top: .75rem; color: #e7e8dd; line-height: 1.5; -webkit-line-clamp: 3; }
+  .catalog { min-width: 0; }
+  .catalog h4 { margin: 0; color: #e8e1cd; font-size: 1.15rem; font-weight: 400; }
+  .catalog ul { padding: 0; margin: .4rem 0 0; list-style: none; }
+  .catalog li { border-bottom: 1px solid #cecbb337; }
+  .catalog a {
+    position: relative;
+    display: grid;
+    gap: .3rem;
+    padding: .85rem .25rem;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .catalog time { color: #c8c9ba; }
+  .catalog strong { font-size: clamp(1.1rem, 2.45cqw, 1.45rem); line-height: 1.32; font-weight: 400; }
+  .catalog p { margin: 0; font-size: .95rem; color: #ced0c8; line-height: 1.45; -webkit-line-clamp: 2; }
+  .sharing-index a:focus, .sharing-index a[data-selected] { outline: 2px solid #eadab7; outline-offset: 2px; }
+  @media (hover: hover) {
+    .lead:hover { border-color: #c8d4b8; }
+    .catalog a:hover strong { text-decoration: underline; text-decoration-color: #c2bba3; text-underline-offset: .22em; }
+  }
+  .catalog--empty { padding-top: .3rem; }
+  .blank-entry { display: grid; align-content: center; gap: .75rem; min-height: clamp(3.6rem, 18cqh, 7rem); border-block-end: 1px solid #cecbb337; }
+  .blank-entry i { width: 55%; height: 1px; background: #c1c9b36b; }
+  .blank-entry i + i { width: 28%; background: #c1c9b342; }
+  .blank-entry:nth-child(2) i:first-child { width: 42%; }
+  @container (max-width: 34rem) {
+    .sharing-index { padding: 1rem .85rem .55rem; }
+    .section-title { gap: .55rem; }
+    .section-title h3 { font-size: 1.35rem; }
+    .section-title span { font-size: .92rem; }
+    .spread { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: .85rem; }
+    .lead { min-height: clamp(8.5rem, 33cqh, 12rem); }
+    .lead-copy { padding-top: 1.35rem; }
+    .lead h4 { font-size: 1.4rem; }
+    .lead p { font-size: .95rem; -webkit-line-clamp: 2; }
+    .catalog a { padding: .65rem .2rem; }
+    .blank-entry { min-height: 3.1rem; }
+  }
+</style>
