@@ -30,8 +30,8 @@ export function enableCardDragging(tray: HTMLElement) {
 		paper: wrapper.querySelector<HTMLElement>('.tray-card')!,
 		x: 0,
 		y: 0,
-		width: tray.clientWidth,
-		height: tray.clientHeight,
+		width: wrapper.parentElement!.clientWidth,
+		height: wrapper.parentElement!.clientHeight,
 	}));
 	const byPaper = new Map(cards.map(card => [card.paper, card]));
 	let drag: Drag | null = null;
@@ -45,7 +45,7 @@ export function enableCardDragging(tray: HTMLElement) {
 	}
 	function limits(card: Card) {
 		const paper = card.paper.getBoundingClientRect();
-		const box = tray.getBoundingClientRect();
+		const box = card.wrapper.parentElement!.getBoundingClientRect();
 		const padding = 9;
 		return {
 			minX: card.x + box.left + padding - paper.left,
@@ -86,20 +86,13 @@ export function enableCardDragging(tray: HTMLElement) {
 		const panelCards = cards.filter(card => panel.contains(card.wrapper));
 		if (panel.hidden || !panelCards.length) return;
 		finish(false);
-		const transform = panel.style.transform;
-		// Measure cards at full scale, even when their panel is on the orbit.
-		panel.style.transform = 'none';
-		try {
-			for (const card of panelCards) {
-				const x = card.width ? card.x * tray.clientWidth / card.width : 0;
-				const y = card.height ? card.y * tray.clientHeight / card.height : 0;
-				const bounds = limits(card);
-				position(card, clamp(x, bounds.minX, bounds.maxX), clamp(y, bounds.minY, bounds.maxY));
-				card.width = tray.clientWidth;
-				card.height = tray.clientHeight;
-			}
-		} finally {
-			panel.style.transform = transform;
+		for (const card of panelCards) {
+			const x = card.width ? card.x * panel.clientWidth / card.width : 0;
+			const y = card.height ? card.y * panel.clientHeight / card.height : 0;
+			const bounds = limits(card);
+			position(card, clamp(x, bounds.minX, bounds.maxX), clamp(y, bounds.minY, bounds.maxY));
+			card.width = panel.clientWidth;
+			card.height = panel.clientHeight;
 		}
 	}
 	function eventCard(event: Event) {

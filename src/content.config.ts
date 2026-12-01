@@ -7,6 +7,7 @@ const blog = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+			catalogTitle: z.string().trim().min(1).optional(),
 			description: z.string(),
 			section: z.enum(['sharing', 'notes']).default('notes'),
 			externalUrl: z.url({ protocol: /^https?$/ }).optional(),

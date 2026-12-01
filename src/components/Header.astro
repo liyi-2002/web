@@ -11,7 +11,8 @@ const { compact = false } = Astro.props;
 
 <header class:list={['site-header', { compact }]}>
 	<div class="header-inner">
-		<a class="wordmark" href="/" lang="en">welcome！</a>
+		<a class="wordmark" href="/" lang="en" data-folio-link={compact || undefined}>welcome to liyi's web</a>
+		{compact && <slot />}
 		{!compact && <nav class="nav-links" aria-label="主导航">
 			{SITE_SECTIONS.map(({ href, label }) => <HeaderLink href={href}>{label}</HeaderLink>)}
 		</nav>}
@@ -34,7 +35,7 @@ const { compact = false } = Astro.props;
 		gap: 1rem;
 		border-bottom: 1px solid var(--rule);
 	}
-	.compact .header-inner { grid-template-columns: 1fr; border-bottom: 0; }
+	.compact .header-inner { display: flex; justify-content: space-between; border-bottom: 0; }
 	.wordmark {
 		width: fit-content;
 		font: italic 400 clamp(1.375rem, 2vw, 1.75rem)/1 var(--font-serif);
@@ -55,6 +56,8 @@ const { compact = false } = Astro.props;
 	.contact-link:hover { text-decoration-color: var(--accent); color: var(--accent); }
 
 	@media (max-width: 560px) {
+		.wordmark { font-size: clamp(1.0625rem, 4.6vw, 1.375rem); }
+		.compact .header-inner { column-gap: .5rem; }
 		.site-header:not(.compact) .header-inner { grid-template-columns: 1fr auto; }
 		.nav-links { grid-column: 1 / -1; grid-row: 2; gap: .7rem; }
 	}

@@ -1,0 +1,20 @@
+---
+// The red channel records vertical position. The transfer table turns it into a bend.
+const ramp = `<svg xmlns="http://www.w3.org/2000/svg" width="4" height="256"><linearGradient id="r" x2="0" y2="1"><stop stop-color="black"/><stop offset="1" stop-color="red"/></linearGradient><path fill="url(#r)" d="M0 0h4v256H0z"/></svg>`;
+const rampUrl = 'data:image/svg+xml,' + encodeURIComponent(ramp);
+---
+<svg width="0" height="0" class="bend-filters" aria-hidden="true" focusable="false">
+  <defs>
+      <filter data-turn-template x="-50%" width="200%" y="-2%" height="104%" color-interpolation-filters="sRGB">
+        <feImage href={rampUrl} preserveAspectRatio="none" />
+        <feComponentTransfer result="bend">
+          <feFuncR type="table" tableValues="1 .5 1" />
+          <feFuncG type="linear" slope="0" intercept=".5" />
+        </feComponentTransfer>
+        <feDisplacementMap in="SourceGraphic" in2="bend" scale="0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+  </defs>
+</svg>
+<style>
+  .bend-filters { position: absolute; pointer-events: none; overflow: hidden; }
+</style>

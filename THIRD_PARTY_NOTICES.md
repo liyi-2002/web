@@ -7,6 +7,10 @@
 - 银河背景与分享图：**Luca Calderone**，[Unsplash 原图页面](https://unsplash.com/photos/a-night-sky-filled-with-lots-of-stars-ar2wBygqRQc)。页面明确适用 [Unsplash License](https://unsplash.com/license)，允许免费用于商业及非商业网站。原图只做尺寸缩放和 WebP 压缩；页面效果由 CSS 和 Three.js 叠加。详细来源随网站保存在 `public/licenses/wellington-stars.txt`。
 - 备用夕阳雪山：**Marek Piwnicki**，[Unsplash 原图页面](https://unsplash.com/photos/golden-light-illuminates-rugged-snow-capped-mountains-during-sunset-mac7AaETQX0)，同样适用 Unsplash License。目前只保存在本地 `asset-library/backgrounds/dolomites/`，未发布。
 
+## 分享配图
+
+2026 年 11 月 30 日的 Evo 2 导读使用 Arc Institute 署名的插画作封面。机构新闻稿和项目仓库均可查到这幅配图，正文已标注来源。公开转载许可尚待确认。[机构新闻稿](https://www.eurekalert.org/news-releases/1118060) · [项目插画](https://github.com/ArcInstitute/evo2/blob/53f195997257c56c00e5ef8d33a54f5baad143a6/evo2.jpg)
+
 ## 代码与模板
 
 项目从 [Astro Blog Starter](https://github.com/withastro/astro/tree/main/examples/blog) 开始开发。初始样式表记录了 Bear Blog 默认 CSS 的具体版本。该版本采用 MIT 许可，署名为 Herman Martinus。本站随构建附上当时的署名和许可全文，文件为 `public/licenses/bear-blog.txt`。[固定版本的样式](https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css) · [同一版本的许可证](https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/LICENSE.md)
@@ -15,7 +19,7 @@
 
 ## 视觉参考与核查范围
 
-设计迭代参考过 Sasshi 的纸张与留白、Orchestrated 的粒子运动。当前核心实现使用 DOM/SVG 圆弧轨道、Pointer Events 拖拽及 Canvas 光点。
+设计迭代参考过 Sasshi 的纸张与留白、Orchestrated 的粒子运动。章节切换使用 Web Animations API，卡纸拖动使用 Pointer Events，背景光点由 Canvas 绘制。
 
 对 [Sasshi 固定版本](https://github.com/qzz0518/sasshi/tree/944b5e825ce53be4df5ab770afa86ba363dc63f7) 的 App、Shell、layout、app.css 与当前相关实现进行了有限对照，未发现直接引入其核心代码或素材的证据。该项目的 [AGPL-3.0 许可证](https://github.com/qzz0518/sasshi/blob/944b5e825ce53be4df5ab770afa86ba363dc63f7/LICENSE) 不应被当作可无条件复制的模板许可。
 
@@ -29,6 +33,6 @@
 
 ## 公开仓库历史
 
-当前正式构建不包含旧校标、Evo 2 配图、旧字体文件或网易云文章与照片。本地 `asset-library/` 只保留银河与夕阳雪山两套背景及来源说明，部署工作流只上传 `dist/`。
+2026 年 11 月 29 日核查时，发布包中已移除旧校标、旧研究配图及旧字体。本地 `asset-library/` 只保留银河与夕阳雪山两套背景及来源说明，部署工作流只上传 `dist/`。
 
 2026 年 11 月 29 日已清理公开仓库 `liyi-2002/web` 的 `main` 历史。原有 18 个提交中的退役图片和字体已移除，包括研究配图、校标、个人照片、旧图标和模板占位图。历史改写后，旧提交的直链、他人的克隆或缓存仍可能保留副本。[GitHub 对历史改写的说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)

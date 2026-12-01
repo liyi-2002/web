@@ -12,9 +12,10 @@ interface Props {
 	description: string;
 	image?: ImageMetadata;
 	folio?: boolean;
+	chapter?: string;
 }
 
-const { title, description, image, folio = false } = Astro.props;
+const { title, description, image, folio = false, chapter } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,12 +23,12 @@ const { title, description, image, folio = false } = Astro.props;
 	<head>
 		<BaseHead title={title} description={description} image={image} />
 	</head>
-	<body class:list={['folio-site', { 'has-moonlit-valley': folio }]}>
+	<body class:list={['folio-site', { 'has-moonlit-valley': folio }]} data-chapter={chapter}>
 		{folio && <LandscapeBackdrop />}
 		{folio && <ParticleSwarm />}
 		<a class="skip-link" href="#main">跳到正文</a>
-		<Header compact={folio} />
-		<main id="main">
+		<Header compact={folio}><slot name="tools" /></Header>
+		<main id="main" tabindex={folio ? undefined : 0}>
 			<slot />
 		</main>
 		<Footer />

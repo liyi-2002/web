@@ -7,6 +7,7 @@ export type SiteEntry = {
 	id: string;
 	section: ContentSection;
 	title: string;
+	catalogTitle?: string;
 	description: string;
 	tags: string[];
 	date: Date;
@@ -23,7 +24,7 @@ export async function getSiteContent(): Promise<SiteEntry[]> {
 		getCollection('photography', ({ data }) => !data.draft),
 	]);
 	const articles: SiteEntry[] = posts.map(({ id, data }) => ({
-		id: `${data.section}/${id}`, section: data.section, title: data.title,
+		id: `${data.section}/${id}`, section: data.section, title: data.title, catalogTitle: data.catalogTitle,
 		description: data.description, tags: data.tags, date: data.pubDate,
 		cover: data.heroImage ? { image: data.heroImage, alt: data.heroImageAlt ?? '' } : undefined,
 		updated: data.updatedDate ?? data.pubDate, href: data.externalUrl ?? `/${data.section}/${id}/`,

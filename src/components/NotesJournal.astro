@@ -1,5 +1,7 @@
 ---
 import type { SiteEntry } from '../data/site-content';
+import ChapterHeading from './ChapterHeading.astro';
+import ManuscriptScene from './ManuscriptScene.astro';
 
 interface Props { items: SiteEntry[] }
 const months = new Map<string, SiteEntry[]>();
@@ -12,46 +14,156 @@ for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf(
 }
 ---
 <section class="journal" data-editorial-index aria-label="手记">
-  <header class="journal-heading"><h3>手记</h3><span lang="en" aria-hidden="true">Notes</span></header>
-  <div class="journal-scroll" data-editorial-scroll tabindex={months.size ? 0 : undefined} role="region" aria-label="按月份浏览手记">
-    {months.size ? <div class="journal-paper">
-      {Array.from(months, ([month, entries]) => <section class="journal-month">
-        <h4><time datetime={month}>{month.slice(0, 4)} 年 {Number(month.slice(5))} 月</time></h4>
-        <ol>
-          {entries.map(entry => <li>
-            <a href={entry.href} data-entry-id={entry.id}>
-              <time class="journal-day" datetime={entry.date.toISOString().slice(0, 10)}>{String(entry.date.getUTCDate()).padStart(2, '0')}</time>
-              <div><h5>{entry.title}</h5>{entry.description && <p>{entry.description}</p>}</div>
-            </a>
-          </li>)}
-        </ol>
-      </section>)}
-    </div> : <div class="journal-paper journal-blank" aria-hidden="true">
-      <span class="ribbon"></span><span class="margin-line"></span><span class="ruled"></span>
-    </div>}
+  <ChapterHeading title="手记" english="Notes" inline />
+  <div class="notebook">
+    <div class="wire-binding" aria-hidden="true">
+      {Array.from({ length: 9 }, () => <i class="wire-pair"></i>)}
+    </div>
+    <div class="sheet">
+      <div class="sheet-content" data-editorial-scroll>
+        {months.size ? Array.from(months, ([month, entries]) => (
+          <section class="journal-month">
+            <h4><time datetime={month}>{month.slice(0, 4)} 年 {Number(month.slice(5))} 月</time></h4>
+            <ol>
+              {entries.map(entry => (
+                <li>
+                  <a href={entry.href} data-entry-id={entry.id}>
+                    <time class="journal-day" datetime={entry.date.toISOString().slice(0, 10)}>{String(entry.date.getUTCDate()).padStart(2, '0')}</time>
+                    <div>
+                      <h5>{entry.title}</h5>
+                      {entry.description && <p>{entry.description}</p>}
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )) : <p class="empty">暂无手记。</p>}
+      </div>
+    </div>
   </div>
-  {!months.size && <p class="sr-only">暂无手记。</p>}
+  <ManuscriptScene />
 </section>
+
 <style>
-  .journal { position:absolute; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr); gap:clamp(.85rem,2.5cqh,1.4rem); padding:clamp(1rem,3.6cqw,2.3rem); color:#f6f2e9; }
-  .journal-heading { display:flex; align-items:baseline; gap:.8rem; border-bottom:1px solid #ddd6c344; padding-bottom:.65rem; }
-  .journal-heading h3 { font-size:clamp(1.45rem,3.7cqw,2.1rem); font-weight:400; letter-spacing:.07em; }
-  .journal-heading span { color:#d3c8b4; font:italic 1rem/1 'Times New Roman',serif; }
-  .journal-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#918776 #171d21; outline-offset:2px; }
-  .journal-paper { position:relative; width:100%; min-height:100%; border-inline-start:.38rem solid #717d68; border-radius:2px 5px 5px 2px; padding:clamp(1.4rem,5cqw,3rem); background:#ece8dc; color:#30372e; }
-  .journal-month + .journal-month { margin-top:2rem; }
-  .journal-month h4 { margin:0; padding-bottom:.55rem; border-bottom:1px solid #88857066; font-weight:400; font-size:1.3rem; }
-  .journal-month ol { list-style:none; padding:0; margin:0; }
-  .journal-month li + li { border-top:1px solid #aaa69355; }
-  .journal-month a { display:grid; grid-template-columns:2.4rem minmax(0,1fr); padding:.95rem .3rem; gap:.65rem; text-decoration:none; }
-  .journal-month a:is(:hover,:focus) { background:#dedfce; }
-  .journal-month a:focus { outline:2px solid #626d54; outline-offset:-2px; }
-  .journal-day { color:#57634e; font:1.45rem/1.15 'Times New Roman',serif; }
-  .journal-month h5 { margin:0; font:400 1.13rem/1.35 var(--site-font); overflow-wrap:anywhere; }
-  .journal-month p { color:#545849; font-size:.96rem; line-height:1.45; margin-top:.25rem; overflow-wrap:anywhere; }
-  .journal-blank { overflow:hidden; height:100%; background:linear-gradient(90deg,#c9c4b4 0,#eae5d7 .8rem,#efeadd 7%,#eee9dc); }
-  .ribbon { position:absolute; right:9%; top:0; width:clamp(.8rem,2.8cqw,1.4rem); height:clamp(1.9rem,9cqh,3rem); background:#6c7862; clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%); }
-  .ruled { position:absolute; inset:20% 7% 8%; background:repeating-linear-gradient(0deg,transparent 0 calc(2rem - 1px),#a69e8245 calc(2rem - 1px) 2rem); }
-  .margin-line { position:absolute; left:18%; inset-block:11% 6%; border-left:1px solid #ac73634d; }
-  @media(max-width:720px){.journal{padding:.9rem .8rem .75rem}.journal-paper{padding:1.4rem .9rem}.journal-heading h3{font-size:1.35rem}.journal-month a{grid-template-columns:1.8rem minmax(0,1fr)}}
+  :global(.chapter-page[data-page="notes"]) { container-name: journal-page; }
+  .journal {
+    display: grid;
+    grid-template-areas: "heading heading" "book papers";
+    grid-template-columns: minmax(0, min(65%, 56rem)) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: clamp(.75rem, 2.5cqw, 2.5rem);
+    row-gap: clamp(.6rem, 3.5cqh, 2rem);
+    justify-items: start;
+    align-items: start;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    padding-bottom: clamp(.85rem, 3.5cqh, 2.5rem);
+    color: var(--ink);
+  }
+  .notebook {
+    grid-area: book;
+    --spine: clamp(.66rem, 1.8cqw, 1.45rem);
+    --cover-rim: clamp(.33rem, .85cqw, .7rem);
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 56rem);
+    height: 100%;
+    max-height: 38rem;
+    min-height: 0;
+    padding: var(--cover-rim) var(--cover-rim) calc(var(--cover-rim) + 3px) var(--spine);
+    border-radius: .26rem .55rem .55rem .3rem;
+    background: linear-gradient(112deg, #81909d, #617281 32%, #45525f);
+    box-shadow: inset 0 1px #d4dce0aa, inset 0 -2px #465563, 0 2px 0 #36414a, 0 .8rem 1.5rem -.9rem #28344057;
+  }
+  .wire-binding {
+    position: absolute;
+    z-index: 1;
+    inset-block: 6%;
+    left: -.18rem;
+    width: calc(var(--spine) + .8rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .wire-pair {
+    position: relative;
+    display: block;
+    height: clamp(.42rem, 1.45cqh, .72rem);
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #4a545a, #889299);
+    background-position: right center;
+    background-size: .23rem 100%;
+    background-repeat: no-repeat;
+  }
+  .wire-pair::before, .wire-pair::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0 .07rem;
+    height: 38%;
+    border: 1px solid #525f68;
+    border-top-color: #dbe1e4;
+    border-right-color: #76828b;
+    border-radius: 60% 40% 45% 30% / 85% 75% 30% 40%;
+    background: linear-gradient(100deg, #687781, #e1e6e8 21%, #79868f 56%, #414d57 96%);
+    box-shadow: 0 1px 1px #38434c58;
+    transform: skewY(-3deg);
+  }
+  .wire-pair::before { top: 0; }
+  .wire-pair::after { bottom: 0; }
+  .sheet {
+    --page-margin: clamp(1.4rem, 4.4cqw, 3.4rem);
+    --fold: clamp(.6rem, 1.6cqw, 1.2rem);
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    border-radius: 1px .2rem .25rem 1px;
+    background:
+      linear-gradient(90deg, #7b8a921a, transparent 1.3rem),
+      repeating-linear-gradient(0deg, transparent 0 calc(1.9rem - 1px), #85929c20 calc(1.9rem - 1px) 1.9rem),
+      linear-gradient(108deg, #f4f5f2, #fcfcf9 50%, #f5f6f3);
+    box-shadow: 1px 1px #acb6bf, 2px 2px #f3f5f3, 2px 3px #b6bfc5, 2px 4px #ebeeed, 2px 5px 2px #3f4a5340;
+    color: #26343f;
+  }
+  .sheet::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--fold);
+    height: var(--fold);
+    pointer-events: none;
+    background: linear-gradient(135deg, transparent 47%, #c8cfd1 50%, #e6eaeb 55%, #eef1f0 74%, #f8f9f5);
+  }
+  .sheet-content {
+    height: 100%;
+    padding: clamp(1.6rem, 6cqh, 3.5rem) var(--page-margin);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #8a98a2 #eff2f2;
+  }
+  .journal-month + .journal-month { margin-top: 1.6rem; }
+  .journal-month h4 { margin: 0; padding-bottom: .4rem; border-bottom: 1px solid #6b7a8759; color: #465968; font-size: clamp(1.1rem, 2.05cqw, 1.55rem); font-weight: 400; }
+  .journal-month ol { list-style: none; padding: 0; margin: 0; }
+  .journal-month li + li { border-top: 1px solid #7a88912e; }
+  .journal-month a { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: clamp(.7rem, 1.7cqw, 1.6rem); padding-block: .75rem; text-decoration: none; }
+  .journal-month a:focus-visible, .journal-month a[data-selected] { outline: 2px solid #506c81; outline-offset: 1px; }
+  .journal-day { color: #596c7b; font: italic clamp(1.1rem, 2cqw, 1.5rem)/1.15 'Times New Roman', serif; }
+  .journal-month h5 { margin: 0; font-size: clamp(1.15rem, 2.1cqw, 1.55rem); font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
+  .journal-month p { max-width: 42em; margin-top: .3rem; color: #4d606e; font-size: .97rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .empty { color: #607280; font-size: 1rem; }
+  @media (hover: hover) {
+    .journal-month a:hover h5 { text-decoration: underline; text-underline-offset: .2em; }
+  }
+  @container journal-page (max-width: 36rem) {
+    .journal {
+      grid-template-areas: "heading" "book" "papers";
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) clamp(3.25rem, 18cqh, 8rem);
+      row-gap: clamp(.4rem, 2.5cqh, 1rem);
+    }
+  }
 </style>

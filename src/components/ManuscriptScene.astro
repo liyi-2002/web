@@ -1,0 +1,40 @@
+---
+import ManuscriptSheet from './ManuscriptSheet.astro';
+---
+<div class="manuscript-scene" data-manuscript-scene aria-hidden="true">
+  <template data-loose-sheets>
+    {Array.from({ length: 6 }, (_, i) => <ManuscriptSheet variant={i + 6} />)}
+  </template>
+  <canvas data-wind-canvas></canvas>
+</div>
+
+<style>
+  .manuscript-scene {
+    grid-area: papers;
+    align-self: stretch;
+    justify-self: stretch;
+    position: relative;
+    min-height: 0;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to bottom, transparent, #000 5%);
+    pointer-events: none;
+    user-select: none;
+  }
+  @container journal-page (max-width: 36rem) {
+    .manuscript-scene { width: min(100%, 14rem); min-height: clamp(3rem, 11cqh, 5rem); justify-self: end; }
+  }
+</style>
+
+<script>
+  import { mountManuscriptWind } from '../scripts/manuscript-wind';
+  const scene = document.querySelector<HTMLElement>('[data-manuscript-scene]');
+  if (scene) {
+    const dispose = mountManuscriptWind(scene);
+    if (import.meta.hot) import.meta.hot.dispose(dispose);
+  }
+</script>

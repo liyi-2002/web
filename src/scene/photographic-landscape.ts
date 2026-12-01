@@ -100,7 +100,7 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		if (pointer.distanceToSquared(target) > .000001) frame = requestAnimationFrame(render);
 	}
 	function resume() {
-		if (!frame && ready && !disposed && !lostContext && !document.hidden) {
+		if (!frame && ready && !disposed && !lostContext && !document.hidden && document.body.dataset.chapter === 'home') {
 			lastTime = 0;
 			frame = requestAnimationFrame(render);
 		}
@@ -136,6 +136,7 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		window.removeEventListener('pageshow', resume);
 		document.removeEventListener('pointerleave', center);
 		document.removeEventListener('visibilitychange', visibility);
+		document.removeEventListener('folio:chapterchange', visibility);
 		canvas.removeEventListener('webglcontextlost', lost);
 		canvas.removeEventListener('webglcontextrestored', restored);
 		geometry.dispose(); material.dispose(); photo.dispose(); renderer.dispose();
@@ -147,6 +148,7 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 	window.addEventListener('pageshow', resume);
 	document.addEventListener('pointerleave', center);
 	document.addEventListener('visibilitychange', visibility);
+	document.addEventListener('folio:chapterchange', visibility);
 	canvas.addEventListener('webglcontextlost', lost);
 	canvas.addEventListener('webglcontextrestored', restored);
 	resize();

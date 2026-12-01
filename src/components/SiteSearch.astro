@@ -46,7 +46,7 @@ const index = JSON.stringify(entries).replace(/</g, '\\u003c');
 </script>
 
 <style>
-	.site-search { position: absolute; top: .8rem; right: 1rem; z-index: 1100; display: block; width: 10.25rem; }
+	.site-search { display: block; width: 9.5rem; }
 	.site-search button, .site-search input { font-family: var(--site-font); }
 	.site-search button { cursor: pointer; }
 	.site-search svg { stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; flex: none; }
@@ -59,6 +59,10 @@ const index = JSON.stringify(entries).replace(/</g, '\\u003c');
 	}
 	.site-search__trigger kbd { margin-left: auto; color: #bdbfbe; }
 	.site-search__trigger:hover { border-color: #ffffff66; background: #080a0d80; }
+		:global(body.has-moonlit-valley:not([data-chapter="home"])) .site-search__trigger {
+			color: #33332f; background: #f2f1ec; border-color: #d3d1c9; text-shadow: none;
+		}
+		:global(body.has-moonlit-valley:not([data-chapter="home"])) .site-search__trigger kbd { color: #625f57; }
 	.site-search__dialog {
 		position: fixed; inset: 0; width: min(40rem, calc(100vw - 2rem)); max-width: none;
 		max-height: min(42rem, calc(100svh - 3rem)); margin: auto; padding: 0; overflow: hidden;
@@ -99,7 +103,7 @@ const index = JSON.stringify(entries).replace(/</g, '\\u003c');
 	.site-search__footer span { color: #828a88; }
 	.site-search button:focus-visible { outline: 1px solid #eee3ca; outline-offset: 3px; }
 	@media (max-width: 720px) {
-		.site-search { top: -1.8rem; right: .4rem; width: 7rem; }
+		.site-search { width: 6rem; }
 		.site-search__trigger { min-height: 1.65rem; padding-block: .2rem; gap: .4rem; }
 		.site-search__trigger kbd { display: none; }
 	}

@@ -3,7 +3,7 @@
 	--home-gutter: clamp(.85rem, 4cqw, 2.75rem);
 	--home-gap: clamp(.65rem, 2.1cqw, 1.75rem);
 	--home-top: .9rem;
-	--home-top-height: min(13rem, calc((100cqh - var(--home-top) - var(--home-gutter) - var(--home-gap)) * .41));
+	--home-top-height: min(13rem, calc((100% - var(--home-top) - var(--home-gutter) - var(--home-gap)) * .41));
 	--home-moon-width: clamp(4.5rem, 23cqw, 7rem);
 }
 [data-page="home"] .tray-card-wrap {
@@ -71,20 +71,20 @@
 		--card-x: 5%;
 		--card-y: 13%;
 		--card-width: 28%;
-		--card-height: clamp(11rem, 49cqh, 19rem);
+		--card-height: clamp(11rem, 49%, 19rem);
 		--card-angle: -1.5deg;
 	}
 	[data-page="home"] [data-card="postcard"] {
 		--card-x: 36%;
 		--card-y: 24%;
 		--card-width: 44%;
-		--card-height: clamp(12rem, 49cqh, 19.5rem);
+		--card-height: clamp(12rem, 49%, 19.5rem);
 	}
 	[data-page="home"] [data-card="bookmark"] {
 		--card-x: 82%;
 		--card-y: 28%;
 		--card-width: 12%;
-		--card-height: clamp(10.5rem, 38cqh, 15.5rem);
+		--card-height: clamp(10.5rem, 38%, 15.5rem);
 		--card-angle: 1deg;
 	}
 }

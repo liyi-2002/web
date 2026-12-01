@@ -1,0 +1,92 @@
+---
+interface Props { variant: number }
+const { variant } = Astro.props;
+const index = Math.abs(Math.trunc(variant)) % 12;
+let seed = (index + 1) * 2654435761;
+function between(min: number, max: number) {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return min + Math.floor((seed / 4294967296) * (max - min + 1));
+}
+
+function penLine(start: number, baseline: number, length: number) {
+  const parts = [`M${start} ${baseline}`];
+  let x = start;
+  let run = between(2, 5);
+  while (x + 5 < start + length) {
+    const width = between(4, 9);
+    const height = between(3, 9);
+    const endY = baseline + between(-1, 1);
+    // Retraced bends and short pen lifts break the rhythm of the loops.
+    if (between(0, 4) === 0) {
+      parts.push(`q${width + 3} ${-height - 3} ${width - 1} ${-height}t-2 ${height + 2}l3 -2`);
+    } else {
+      const swing = between(0, 3) === 0 ? -1 : 1;
+      parts.push(`C${x + between(2, 7)} ${endY - height * swing} ${x - between(0, 4)} ${endY + between(1, 5) * swing} ${x + width} ${endY}`);
+    }
+    x += width;
+    if (--run === 0) {
+      x += between(3, 7);
+      parts.push(`M${x} ${baseline + between(-1, 1)}`);
+      run = between(1, 5);
+    }
+  }
+  return parts.join('');
+}
+
+const rows = between(7, 10);
+const left = between(16, 25);
+const top = between(26, 40);
+const spacing = between(13, 16);
+const paragraphEnd = between(2, rows - 4);
+const lines = Array.from({ length: rows }, (_, i) => {
+  const indent = i === 0 || i === paragraphEnd + 1 ? between(3, 13) : between(-3, 2);
+  const y = top + i * spacing + (i > paragraphEnd ? 5 : 0);
+  const length = i === paragraphEnd || i === rows - 1 ? between(52, 94) : between(105, 139) - indent;
+  return { d: penLine(left + indent, y, length), y, opacity: between(64, 95) / 100 };
+});
+
+const editY = lines[between(1, paragraphEnd)].y - 2;
+const editX = left + between(23, 61);
+const strike = `M${editX} ${editY}q17 2 34 -2m-29 3q12 -3 23 -3`;
+const noteY = lines[rows - 2].y + 6;
+const marginNote = index % 3 === 0 ? penLine(136, noteY, 24) : '';
+const tilt = between(-18, 20) / 10;
+---
+<div class="manuscript" data-stock={index % 4} aria-hidden="true">
+  <svg viewBox="0 0 180 217" preserveAspectRatio="none" focusable="false">
+    <g class="strokes" transform={`rotate(${tilt} 90 108)`}>
+      {lines.map(line => <path d={line.d} opacity={line.opacity} />)}
+      {index % 4 !== 1 && <path class="edit" d={strike} />}
+      {marginNote && <path class="edit aside" d={marginNote} transform={`rotate(-10 136 ${noteY})`} />}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .manuscript {
+    --stock: #fbfaf5;
+    --ink: #56564e;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(108deg, #ffffff87, transparent 44%, #b7b5a70d), var(--stock);
+    box-shadow: inset 0 0 0 1px #54564d12;
+    pointer-events: none;
+    user-select: none;
+  }
+  .manuscript[data-stock='1'] { --stock: #f6f6f1; --ink: #555b57; }
+  .manuscript[data-stock='2'] { --stock: #fbf8f1; --ink: #625b51; }
+  .manuscript[data-stock='3'] { --stock: #f8f7f3; --ink: #53575a; }
+  .manuscript svg { display: block; width: 100%; height: 100%; }
+  .strokes {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.05;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: blur(.34px);
+  }
+  .edit { stroke: #807365; stroke-width: .85; opacity: .75; }
+  .aside { opacity: .62; }
+</style>

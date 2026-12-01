@@ -209,7 +209,7 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 	}
 
 	function start() {
-		if (disposed || !pageVisible || document.hidden || frame !== null) return;
+		if (disposed || !pageVisible || document.hidden || document.body.dataset.chapter !== 'home' || frame !== null) return;
 		lastTime = 0;
 		frame = requestAnimationFrame(render);
 	}
@@ -231,7 +231,10 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 		}
 	}
 	function blur() { pointer.active = false; }
-	function visibility() { document.hidden ? pause() : start(); }
+	function visibility() {
+		if (document.hidden || document.body.dataset.chapter !== 'home') pause();
+		else start();
+	}
 	function pageHide() { pageVisible = false; pause(); }
 	function pageShow() { pageVisible = true; start(); }
 	function onResize() { resizePending = true; start(); }
@@ -246,6 +249,7 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 	window.addEventListener('pagehide', pageHide);
 	window.addEventListener('pageshow', pageShow);
 	document.addEventListener('visibilitychange', visibility);
+	document.addEventListener('folio:chapterchange', visibility);
 	resize();
 	start();
 	return () => {
@@ -261,6 +265,7 @@ export function mountParticleSwarm(canvas: HTMLCanvasElement): () => void {
 		window.removeEventListener('pagehide', pageHide);
 		window.removeEventListener('pageshow', pageShow);
 		document.removeEventListener('visibilitychange', visibility);
+		document.removeEventListener('folio:chapterchange', visibility);
 		context!.clearRect(0, 0, width, height);
 	};
 }

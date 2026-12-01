@@ -1,0 +1,53 @@
+---
+interface Props { title: string; english: string; inline?: boolean }
+const { title, english, inline = false } = Astro.props;
+---
+
+<header class:list={['chapter-heading', { inline }]}>
+  <h3>{title}</h3>
+  <span lang="en" aria-hidden="true">{english}</span>
+</header>
+
+<style>
+  .chapter-heading {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    text-align: center;
+    padding: clamp(.7rem, 3.4cqh, 1.5rem) 1rem .25rem;
+    color: #252522;
+    line-height: 1;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(1.2rem, 3.4cqw, 1.75rem);
+    font-weight: 400;
+  }
+  span {
+    display: block;
+    margin-top: .22rem;
+    font: italic .79rem/1.15 'Times New Roman', serif;
+    color: #625f57;
+  }
+  @container (max-height: 22rem) {
+    .chapter-heading { padding-top: .6rem; }
+  }
+  .chapter-heading.inline {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(.65rem, 1.6cqw, 1.25rem);
+    padding: clamp(.65rem, 3cqh, 2.5rem) 0 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .inline h3 {
+    font-size: clamp(2rem, min(6.7cqw, 9.5cqh), 5.2rem);
+    letter-spacing: .025em;
+    line-height: 1.12;
+  }
+  .inline span {
+    margin: 0;
+    font-size: clamp(1rem, 2.1cqw, 1.6rem);
+    color: var(--muted-ink);
+  }
+</style>

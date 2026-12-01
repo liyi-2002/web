@@ -25,6 +25,7 @@ draft: true
 - `section` 用 `sharing` 表示分享，`notes` 表示手记；省略时归入手记。
 - `updatedDate: 2026-11-28` 可选，用于记录更新日期。
 - `heroImage` 可选，填写相对当前 Markdown 文件的本地图片路径。分享主卡会用它作封面，`heroImageAlt` 可填写图片描述。
+- 分享目录按“分类 | 标题 | 日期”显示。分类取第一个标签，未填时显示“分享”。标题默认使用 `title`，也可用 `catalogTitle` 单独设置目录标题。日期取 `pubDate`。
 - 写本站导读时，直接在 Markdown 正文末尾添加原文链接，并省略 `externalUrl`，读者就会先进入本站阅读页。
 - 分享外站内容时，在 `externalUrl` 中填写带引号的完整原文网址，正文可留空。此时 `pubDate` 填本站收录日期，点击条目会直接打开原文。
 - `tags` 可省略；`draft` 省略时视为正式内容。
