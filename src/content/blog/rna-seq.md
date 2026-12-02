@@ -192,7 +192,7 @@ featureCounts -T 8 -p --countReadPairs -s 0 -t exon -g gene_id \
   -a genome.gtf -o quant/gene_counts.tsv "${bam_dir}"/*.bam
 ```
 
-`-p --countReadPairs` 按双端片段计数。`-t exon -g gene_id` 指的是按外显子归属汇总到基因（`-t`对应gtf文件的第三列，`-g`对应第九列，根据具体情况进行调整）。`-s 0` 用于非链特异文库，链特异文库按建库方向选择 `-s 1`（正向）或 `-s 2`（反向）。输出包括未经归一化的基因计数矩阵和 `.summary` 分配统计。[featureCounts 官方示例](https://subread.sourceforge.net/featureCounts.html)
+`-p --countReadPairs` 按双端片段计数。`-t exon -g gene_id` 指的是按外显子归属汇总到基因（`-t`对应 gtf 文件的第三列，`-g`对应第九列，根据具体情况进行调整）。`-s 0` 用于非链特异文库，链特异文库按建库方向选择 `-s 1`（正向）或 `-s 2`（反向）。输出包括未经归一化的基因计数矩阵和 `.summary` 分配统计。[featureCounts 官方示例](https://subread.sourceforge.net/featureCounts.html)
 
 ### 可选：StringTie
 
