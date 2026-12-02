@@ -8,6 +8,12 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
 	site: 'https://liyizju.com',
 	trailingSlash: 'always',
+	markdown: {
+		shikiConfig: {
+			themes: { dark: 'github-dark', light: 'github-light' },
+			defaultColor: 'dark',
+		},
+	},
 	redirects: {
 		'/about': '/photography/',
 		'/content': '/sharing/',

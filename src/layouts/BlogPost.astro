@@ -38,6 +38,59 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 	</article>
 </SiteLayout>
 
+<script>
+	for (const pre of document.querySelectorAll<HTMLPreElement>('.article--sharing .prose pre.astro-code')) {
+		const code = pre.querySelector('code');
+		if (!code) continue;
+
+		const frame = document.createElement('div');
+		frame.className = 'code-frame';
+		const toolbar = document.createElement('div');
+		toolbar.className = 'code-toolbar';
+
+		const language = document.createElement('span');
+		language.className = 'code-language';
+		const label = pre.dataset.language;
+		language.textContent = label === 'txt' || !label ? '纯文本' : label;
+
+		const copy = document.createElement('button');
+		copy.type = 'button';
+		copy.className = 'code-copy';
+		copy.textContent = '复制';
+		copy.setAttribute('aria-label', '复制代码');
+
+		const status = document.createElement('span');
+		status.className = 'sr-only';
+		status.setAttribute('role', 'status');
+		let reset: ReturnType<typeof setTimeout>;
+
+		copy.addEventListener('click', async () => {
+			clearTimeout(reset);
+			try {
+				await navigator.clipboard.writeText(code.textContent ?? '');
+				copy.textContent = '已复制';
+				status.textContent = '代码已复制';
+			} catch {
+				const range = document.createRange();
+				range.selectNodeContents(code);
+				const selection = window.getSelection();
+				selection?.removeAllRanges();
+				selection?.addRange(range);
+				copy.textContent = '手动复制';
+				status.textContent = '请手动复制代码';
+			}
+			reset = setTimeout(() => {
+				copy.textContent = '复制';
+				status.textContent = '';
+			}, 2000);
+		});
+
+		toolbar.append(language, copy, status);
+		pre.before(frame);
+		frame.append(toolbar, pre);
+	}
+</script>
+
 <style>
 	.article {
 		max-width: 57rem;
@@ -147,6 +200,88 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 		background: var(--surface);
 		color: var(--accent-text);
 		font-size: .9em;
+	}
+
+	.article--sharing .prose :global(:not(pre) > code) {
+		padding: .08em .33em;
+		border-radius: .25em;
+		background: #f5e9e2;
+		color: #84392c;
+		font-family: inherit;
+		font-size: .95em;
+	}
+
+	.article--sharing .prose :global(pre.astro-code) {
+		padding: 0;
+		border: 1px solid #dfd5c5;
+		border-radius: .5rem;
+		background-color: #faf8f3 !important;
+		color: var(--shiki-light, #302c27) !important;
+		font: .875rem/1.65 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+		tab-size: 4;
+	}
+
+	.article--sharing .prose :global(.code-frame) {
+		min-width: 0;
+		overflow: hidden;
+		border: 1px solid #dfd5c5;
+		border-radius: .5rem;
+	}
+
+	.article--sharing .prose :global(.code-frame pre.astro-code) {
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.article--sharing .prose :global(.code-toolbar) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: .6rem;
+		padding: .25rem .55rem .25rem 1rem;
+		border-bottom: 1px solid #e5dccc;
+		background: #f2ece0;
+		color: #605545;
+	}
+
+	.article--sharing .prose :global(.code-language) {
+		font: 600 .72rem/1.45 var(--site-font);
+		letter-spacing: .055em;
+		text-transform: uppercase;
+	}
+
+	.article--sharing .prose :global(.code-copy) {
+		min-height: 2rem;
+		min-width: 4rem;
+		padding: .25rem .5rem;
+		border: 1px solid transparent;
+		border-radius: .3rem;
+		background: transparent;
+		color: inherit;
+		font: 600 .82rem/1.2 var(--site-font);
+		cursor: pointer;
+	}
+
+	.article--sharing .prose :global(.code-copy:hover) {
+		border-color: #ded3c0;
+		background: #ece2d1;
+	}
+
+	.article--sharing .prose :global(.code-copy:focus-visible) {
+		outline-offset: 1px;
+	}
+
+	.article--sharing .prose :global(pre.astro-code > code) {
+		display: block;
+		width: max-content;
+		min-width: 100%;
+		padding: .8rem 1rem;
+		font: inherit;
+	}
+
+	.article--sharing .prose :global(pre.astro-code span[style]) {
+		color: var(--shiki-light, inherit) !important;
 	}
 
 	.prose :global(blockquote) {
