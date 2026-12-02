@@ -192,7 +192,7 @@ featureCounts -T 8 -p --countReadPairs -s 0 -t exon -g gene_id \
   -a genome.gtf -o quant/gene_counts.tsv "${bam_dir}"/*.bam
 ```
 
-`-p --countReadPairs` 按双端片段计数。`-t exon -g gene_id` 指的是按外显子归属汇总到基因（`-t`对应 gtf 文件的第三列，`-g`对应第九列，根据具体情况进行调整）。`-s 0` 用于非链特异文库，链特异文库按建库方向选择 `-s 1`（正向）或 `-s 2`（反向）。输出包括未经归一化的基因计数矩阵和 `.summary` 分配统计。[featureCounts 官方示例](https://subread.sourceforge.net/featureCounts.html)
+`-p --countReadPairs` 按双端片段计数。`-t exon -g gene_id` 指的是按外显子归属汇总到基因（`-t` 对应 gtf 文件的第三列，`-g` 对应第九列，根据具体情况进行调整）。`-s 0` 用于非链特异文库，链特异文库按建库方向选择 `-s 1`（正向）或 `-s 2`（反向）。输出包括未经归一化的基因计数矩阵和 `.summary` 分配统计。[featureCounts 官方示例](https://subread.sourceforge.net/featureCounts.html)
 
 ### 可选：StringTie
 
@@ -209,7 +209,7 @@ done
 
 `-e -G` 只对参考注释中的转录本估计表达，各样本用同一份 GTF。若目的是**发现新转录本**，去掉 `-e` 后可继续用 `-G` 提供参考注释。
 
-由于 StringTie 默认生成的不是原始计数矩阵，下游差异表达分析推荐直接使用 featureCounts 的输出。（如果想继续用 StringTie 做下游的差异分析，可以参考 StringTie 的**`prepDE.py3`** 脚本，此处不赘述。）
+由于 StringTie 默认生成的不是原始计数矩阵，下游差异表达分析推荐直接使用 featureCounts 的输出。（如果想继续用 StringTie 做下游的差异分析，可以参考 StringTie 的 **`prepDE.py3`** 脚本，此处不赘述。）
 
 ### 进入统计前检查哪些指标
 
