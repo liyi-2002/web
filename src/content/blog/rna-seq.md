@@ -72,10 +72,10 @@ fasterq-dump --split-3 -p -e 8 "$run"
 gzip "${run}_1.fastq" "${run}_2.fastq"
 ```
 
-**fastq-dump**。`--split-3` 拆分双端数据，`--skip-technical` 跳过技术 reads，`--gzip` 在导出时直接压缩。
+**fastq-dump**。`--split-3` 拆分双端数据，`--gzip` 在导出时直接压缩。
 
 ```bash
-fastq-dump --split-3 --skip-technical --gzip "$run"
+fastq-dump --split-3 --gzip "$run"
 ```
 
 按样本重命名，并放入下一节使用的 `fastq/` 目录。[SRA Toolkit 指南](https://github.com/ncbi/sra-tools/wiki/08.-prefetch-and-fasterq-dump)
