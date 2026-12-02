@@ -59,6 +59,7 @@ comm -23 <(awk -F '\t' '$3 == "exon" {print $1}' genome.gtf | sort -u) \
 ```bash
 conda install -c conda-forge -c bioconda sra-tools
 
+# 下载文件名示例：SRRXXXXXXX.1、SRRXXXXXXX.lite.1 或 SRRXXXXXXX.sra
 run=SRRXXXXXXX
 sample=C1
 ```
