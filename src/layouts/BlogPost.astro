@@ -10,7 +10,7 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 ---
 
 <SiteLayout title={title} description={description} image={heroImage}>
-	<article class="wrap article">
+	<article class:list={['wrap', 'article', section === 'sharing' && 'article--sharing']}>
 		<header class="article-header">
 			<nav aria-label="文章导航">
 				<a class="text-link" href={'/' + section + '/'}>返回{section === 'sharing' ? '分享' : '手记'}</a>
@@ -51,6 +51,11 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 	.article-header, .prose {
 		max-width: 44rem;
 		margin-inline: auto;
+	}
+
+	.article--sharing {
+		--site-font: var(--sharing-font);
+		font-family: var(--site-font);
 	}
 
 	.article-header {

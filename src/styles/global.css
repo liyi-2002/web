@@ -11,6 +11,7 @@
 	--header-height: 4.6rem;
 	--gutter: clamp(1.125rem, 5vw, 5rem);
 	--site-font: 'Times New Roman', STXingkai, '华文行楷', 'Xingkai SC', 'Kaiti SC', KaiTi, serif;
+	--sharing-font: 'Times New Roman', 'Liberation Serif', SimSun, '宋体', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Noto Serif SC', serif;
 }
 
 * { box-sizing: border-box; }

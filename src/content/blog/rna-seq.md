@@ -52,47 +52,38 @@ comm -23 <(awk -F '\t' '$3 == "exon" {print $1}' genome.gtf | sort -u) \
 
 ## 2. 将 NCBI Run 转为压缩 FASTQ
 
-先在 Run Browser 的 **Type** 栏确认下载格式。`.1` 和 `.lite.1` 常见于网页下载，SRA Normalized 和 SRA Lite 的本地标准文件名分别用 `.sra` 和 `.sralite`。Normalized 保留逐碱基质量值。Lite 导出的同一条 read 内使用统一的简化质量值，依赖逐碱基质量的分析优先选择 Normalized。[NCBI SRA 格式说明](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
+先在 Run Browser 的 **Type** 栏确认下载格式。`.1` 和 `.lite.1` 常见于网页下载，SRA Normalized 和 SRA Lite 的本地标准文件名分别用 `.sra` 和 `.sralite`。Normalized 保留逐碱基质量值。Lite 导出的同一条 read 内使用统一的简化质量值，依赖逐碱基质量的分析优先选择 Normalized。[NCBI SRA 格式](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
 
-以下用一个双端 Run 演示，替换 Run 号和对应的样本名。已用 `prefetch` 下载时可以直接使用下载目录。若手工下载了 SRA 归档，把文件复制到以 Run 号命名的目录，再按实际格式使用下方对应的文件名。
+以下用一个双端 Run 演示。`run` 填 Run 编号。从以该编号命名的目录的上一级运行命令。尚未下载时，可先运行 `prefetch "$run"`。
 
 ```bash
 conda install -c conda-forge -c bioconda sra-tools
 
 run=SRRXXXXXXX
 sample=C1
-archive="sra/$run"
-mkdir -p "$archive" fastq "tmp/$run"
-
-# 未下载时用这一行
-# prefetch "$run" -O "$archive"
-# 已手工下载时，按实际格式选择一行，并替换下载路径
-# cp "downloads/$run.1" "$archive/$run.sra"
-# cp "downloads/$run.lite.1" "$archive/$run.sralite"
-
-vdb-validate "$archive"
 ```
 
-归档校验通过后，下面两种转换方式选一种。
+下面两种转换方式选一种。FASTQ 输出到当前目录。
 
-**fasterq-dump（推荐）**。用 `-e` 设置线程数，`-O` 指定输出目录，`-t` 指定临时目录。`--split-3` 将配对 reads 分别写到 `_1.fastq` 和 `_2.fastq`，未配对 reads 另存为 `.fastq`。转换和临时文件都需要预留空间。
+**fasterq-dump（推荐）**。`--split-3` 将配对 reads 分别写到 `_1.fastq` 和 `_2.fastq`，未配对 reads 另存为 `.fastq`。`-p` 显示转换进度，`-e 8` 使用 8 个线程。`-O` 和 `-t` 可分别指定输出目录和临时目录。本例使用默认的当前目录，转换和临时文件都需要预留空间。转换后用 `gzip` 压缩两端文件。
 
 ```bash
-fasterq-dump --split-3 -p -e 8 -O fastq -t "tmp/$run" "$archive"
-gzip "fastq/${run}_1.fastq" "fastq/${run}_2.fastq"
+fasterq-dump --split-3 -p -e 8 "$run"
+gzip "${run}_1.fastq" "${run}_2.fastq"
 ```
 
-**fastq-dump**。用 `--gzip` 在导出时压缩双端文件。
+**fastq-dump**。`--split-3` 拆分双端数据，`--skip-technical` 跳过技术 reads，`--gzip` 在导出时直接压缩。
 
 ```bash
-fastq-dump --split-3 --skip-technical --gzip -O fastq "$archive"
+fastq-dump --split-3 --skip-technical --gzip "$run"
 ```
 
-确认 R1、R2 均存在后，按样本表重命名。对其余 Run 重复相同流程。单端 Run 会输出单个 FASTQ，需使用对应的单端质控和比对参数。[SRA Toolkit 指南](https://github.com/ncbi/sra-tools/wiki/08.-prefetch-and-fasterq-dump)
+按样本重命名，并放入下一节使用的 `fastq/` 目录。[SRA Toolkit 指南](https://github.com/ncbi/sra-tools/wiki/08.-prefetch-and-fasterq-dump)
 
 ```bash
-mv "fastq/${run}_1.fastq.gz" "fastq/${sample}_R1.fastq.gz"
-mv "fastq/${run}_2.fastq.gz" "fastq/${sample}_R2.fastq.gz"
+mkdir -p fastq
+mv "${run}_1.fastq.gz" "fastq/${sample}_R1.fastq.gz"
+mv "${run}_2.fastq.gz" "fastq/${sample}_R2.fastq.gz"
 ```
 
 ## 3. 检查 FASTQ、剪接头和过滤低质量 reads
