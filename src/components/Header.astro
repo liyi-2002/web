@@ -43,6 +43,7 @@ const { compact = false } = Astro.props;
 		white-space: nowrap;
 	}
 	.wordmark:hover { color: var(--accent); }
+	:global(body:not([data-chapter="home"])) .wordmark { visibility: hidden; }
 	.nav-links { display: flex; align-items: center; gap: clamp(.2rem, 2vw, 1.2rem); }
 	.contact-link {
 		justify-self: end;
