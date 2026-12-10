@@ -1,7 +1,5 @@
 # LiYi's Channel
 
-[liyizju.com](https://liyizju.com/) 是李毅的个人网站，设有分享、手记和摄影栏目，分享内容以生物信息学为主。
-
 ## 代码结构
 
 | 目录 | 用途 |
