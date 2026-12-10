@@ -9,7 +9,7 @@ type Props = CollectionEntry<'blog'>['data'];
 const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, section } = Astro.props;
 ---
 
-<SiteLayout title={title} description={description} image={heroImage}>
+<SiteLayout title={title} description={description} image={heroImage} imageAlt={heroImageAlt}>
 	<article class:list={['wrap', 'article', section === 'sharing' && 'article--sharing']}>
 		<header class="article-header">
 			<nav aria-label="文章导航">
@@ -32,7 +32,7 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 				alt={heroImageAlt ?? ''}
 			/>
 		)}
-		<div class="prose">
+		<div class="prose" id="article-body-start">
 			<slot />
 		</div>
 	</article>
@@ -176,6 +176,14 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 
 	.prose :global(h3) {
 		font-size: 1.33em;
+	}
+
+	.prose :global(:is(h1, h2, h3, h4, h5, h6):target) {
+		scroll-margin-block-start: 1rem;
+		text-decoration: underline;
+		text-decoration-color: var(--accent-text);
+		text-decoration-thickness: 1px;
+		text-underline-offset: .18em;
 	}
 
 	.prose :global(a) {

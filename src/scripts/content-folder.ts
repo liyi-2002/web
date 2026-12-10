@@ -23,7 +23,9 @@ export function enableContentFolders(tray: HTMLElement) {
 	const { signal } = controller;
 	let visible = new Map<number, number>();
 	const bend = createGalleryBend(root.querySelector<SVGFilterElement>('[data-turn-template]')!, cards, () => visible);
-	let phase = 0, target = 0, velocity = 0, current = -1;
+	// Lay out the first view at its starting angle before the chapter fades in.
+	let phase = count > 1 && !reduced.matches ? .8 : 0;
+	let target = 0, velocity = 0, current = -1;
 	let width = 0, perspective = 0, spacing = 0, dragDistance = 1;
 	let frame = 0, lastFrame = 0, snapTimer = 0, ignoreClickUntil = 0;
 	let paused = false, firstVisit = true;
@@ -133,14 +135,8 @@ export function enableContentFolders(tray: HTMLElement) {
 		paused = false;
 		measure();
 		if (!available() || !count) return;
-		if (firstVisit && count > 1 && !reduced.matches) {
-			firstVisit = false;
-			move(.8, true);
-			move(0);
-		} else {
-			firstVisit = false;
-			move(Math.round(phase));
-		}
+		move(firstVisit ? 0 : Math.round(phase));
+		firstVisit = false;
 	}
 
 	cards.forEach(card => { card.hidden = true; });

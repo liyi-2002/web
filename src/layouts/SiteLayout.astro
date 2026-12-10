@@ -3,7 +3,6 @@ import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import ParticleSwarm from '../components/ParticleSwarm.astro';
 import LandscapeBackdrop from '../components/LandscapeBackdrop.astro';
 import '../styles/folio.css';
 
@@ -11,24 +10,24 @@ interface Props {
 	title: string;
 	description: string;
 	image?: ImageMetadata;
+	imageAlt?: string;
 	folio?: boolean;
 	chapter?: string;
 }
 
-const { title, description, image, folio = false, chapter } = Astro.props;
+const { title, description, image, imageAlt, folio = false, chapter } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={title} description={description} image={image} />
+		<BaseHead title={title} description={description} image={image} imageAlt={imageAlt} />
 	</head>
 	<body class:list={['folio-site', { 'has-moonlit-valley': folio }]} data-chapter={chapter}>
 		{folio && <LandscapeBackdrop />}
-		{folio && <ParticleSwarm />}
 		<a class="skip-link" href="#main">跳到正文</a>
 		<Header compact={folio}><slot name="tools" /></Header>
-		<main id="main" tabindex={folio ? undefined : 0}>
+		<main id="main" tabindex={folio ? -1 : 0}>
 			<slot />
 		</main>
 		<Footer />

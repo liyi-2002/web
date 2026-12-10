@@ -15,7 +15,8 @@ const { title, english, inline = false } = Astro.props;
     justify-self: stretch;
     text-align: center;
     padding: clamp(.7rem, 3.4cqh, 1.5rem) 1rem .25rem;
-    color: #252522;
+    color: var(--ink);
+    font-family: var(--site-font);
     line-height: 1;
   }
   h3 {
@@ -27,7 +28,7 @@ const { title, english, inline = false } = Astro.props;
     display: block;
     margin-top: .22rem;
     font: italic .79rem/1.15 'Times New Roman', serif;
-    color: #625f57;
+    color: var(--muted-ink);
   }
   @container (max-height: 22rem) {
     .chapter-heading { padding-top: .6rem; }
@@ -38,7 +39,6 @@ const { title, english, inline = false } = Astro.props;
     gap: clamp(.65rem, 1.6cqw, 1.25rem);
     padding: clamp(.65rem, 3cqh, 2.5rem) 0 0;
     text-align: left;
-    color: var(--ink);
   }
   .inline h3 {
     font-size: clamp(2rem, min(6.7cqw, 9.5cqh), 5.2rem);
@@ -48,6 +48,5 @@ const { title, english, inline = false } = Astro.props;
   .inline span {
     margin: 0;
     font-size: clamp(1rem, 2.1cqw, 1.6rem);
-    color: var(--muted-ink);
   }
 </style>

@@ -294,7 +294,9 @@ class PhotoViewer extends HTMLElement {
 		}, { signal });
 		media.addEventListener('dragstart', event => event.preventDefault(), { signal });
 		window.addEventListener('blur', () => { touches.clear(); cancelSwipe(); }, { signal });
-		window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); }, { signal });
+		const closeViewer = () => { if (dialog.open) dialog.close(); };
+		document.addEventListener('folio:chapterchange', closeViewer, { signal });
+		window.addEventListener('pagehide', closeViewer, { signal });
 		this.cleanup = () => {
 			controller.abort();
 			if (dialog.open) dialog.close();

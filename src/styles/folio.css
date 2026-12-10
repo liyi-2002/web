@@ -42,11 +42,15 @@
 	overscroll-behavior: contain;
 }
 .folio-site.has-moonlit-valley {
+	--chapter-background: #423e37;
+	--chapter-photo: url('/landscape/coastal-arch.webp');
 	--header-height: clamp(3.5rem, 8svh, 5.5rem);
 	--folio-footer-height: 2.75rem;
 	--background: #131923;
-	--ink: #f5f2eb;
-	--muted-ink: #d1d2d0;
+	--home-ink: #f5f2eb;
+	--home-muted-ink: #d1d2d0;
+	--ink: var(--home-ink);
+	--muted-ink: var(--home-muted-ink);
 	--accent: #e4d9c6;
 	--rule: #e0ded746;
 	--surface: #202733b3;
@@ -59,26 +63,53 @@
 	overflow: clip;
 }
 .has-moonlit-valley > main { min-height: 0; min-width: 0; }
-.has-moonlit-valley::before { z-index: -3; background: #131923; }
+.has-moonlit-valley::before,
 .has-moonlit-valley::after {
 	content: '';
 	position: fixed;
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background: var(--paper);
 	opacity: 0;
-	transition: opacity 420ms ease;
+	transition: opacity 680ms cubic-bezier(.38,.04,.22,1);
+}
+.has-moonlit-valley::before {
+	background:
+		linear-gradient(90deg, #211e1cc9, #211e1cb5 20%, #211e1c6b 45%, #211e1c85),
+		linear-gradient(180deg, #211d1a70, transparent 36%, transparent 67%, #201b1985),
+		var(--chapter-photo) center 60% / cover no-repeat var(--chapter-background);
+}
+.has-moonlit-valley::after {
+	--gallery-photo: url('/landscape/wooden-floor-slr.webp');
+	background:
+		linear-gradient(0deg, #1b1410ab, transparent 35%),
+		var(--gallery-photo) center / cover no-repeat #211f1d;
+}
+@media (max-aspect-ratio: 3/4) {
+	.folio-site.has-moonlit-valley {
+		--chapter-photo: url('/landscape/coastal-arch-mobile.webp');
+	}
+	.has-moonlit-valley::after { --gallery-photo: url('/landscape/wooden-floor-slr-mobile.webp'); }
 }
 .has-moonlit-valley:not([data-chapter="home"]) {
-	--background: var(--paper);
-	--ink: #24231f;
-	--muted-ink: #54534c;
-	--accent: #393b34;
-	--rule: #34352f30;
-	color-scheme: light;
+	--background: var(--chapter-background);
+	--ink: #f5ebdf;
+	--muted-ink: #e2d1bf;
+	--accent: #f1d6b3;
+	--rule: #f0ddbf52;
 }
-.has-moonlit-valley:not([data-chapter="home"])::after { opacity: 1; }
+.has-moonlit-valley[data-chapter="photography"] {
+	--background: #211f1d;
+}
+.has-moonlit-valley:not([data-chapter="home"])::before,
+.has-moonlit-valley[data-chapter="photography"]::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+	.has-moonlit-valley::before, .has-moonlit-valley::after { transition-duration: 200ms !important; }
+}
+.folio-index, .folio-details, .folio-education :is(h2, p, li > span), .folio-contact a,
+.folio-site.has-moonlit-valley > footer {
+	transition: color 360ms ease, border-color 360ms ease, text-shadow 360ms ease;
+}
 .folio-site.has-moonlit-valley > footer {
 	height: 100%;
 	min-height: 0;
@@ -181,40 +212,25 @@
 }
 .chapter-page[inert] { pointer-events: none; }
 .chapter-stack[data-transitioning] .chapter-page:not([hidden]) { will-change: transform, opacity; }
-.chapter-page .tray-card {
-	--ink: #f0f2f6;
-	--accent: #dce4f2;
-	color: var(--ink);
-}
-.tray-card-wrap {
-	position: absolute;
-	pointer-events: none;
-}
-.tray-card {
-	transform: rotate(var(--paper-angle));
-	width: 100%;
-	height: 100%;
-	pointer-events: auto;
-}
-.tray-card[data-draggable] {
-	cursor: grab;
-	touch-action: none;
-	user-select: none;
-	-webkit-user-drag: none;
-}
-.tray-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.tray-card[data-pointer-focus]:focus-visible { outline: none; }
-.tray-card-wrap[data-dragging] .tray-card {
-	cursor: grabbing;
-}
-.tray-card-wrap[data-dragging] { will-change: translate; }
-.tray-card[data-has-content] { touch-action: pan-y; }
-.tray-drag-edge { position: absolute; touch-action: none; cursor: grab; }
-.tray-drag-edge--top { inset: 0 0 auto; height: .75rem; }
-.tray-drag-edge--bottom { inset: auto 0 0; height: .75rem; }
-.tray-drag-edge--left { inset: .75rem auto .75rem 0; width: .75rem; }
-.tray-drag-edge--right { inset: .75rem 0 .75rem auto; width: .75rem; }
 
+/* On a fresh entrance, let the heading become legible just before its contents. */
+@media (prefers-reduced-motion: no-preference) {
+	.chapter-stack[data-transitioning] .chapter-heading ~ :where(div, section, footer, p:not(.sr-only)) {
+		transition: opacity 360ms ease-out 110ms;
+	}
+	@starting-style {
+		.chapter-stack[data-transitioning] .chapter-heading ~ :where(div, section, footer, p:not(.sr-only)) {
+			opacity: 0;
+		}
+	}
+}
+
+@media (min-width: 721px) {
+	.folio-nav :is(a[href="/sharing/"], a[href="/notes/"]) {
+		--ink: var(--home-ink);
+		--muted-ink: var(--home-muted-ink);
+	}
+}
 @media (min-width: 721px) and (max-height: 690px) {
 	.folio-stage { --stage-pad: .5rem; }
 	.folio-index { padding-block: 0; }
@@ -224,7 +240,10 @@
 	.folio-contact { margin-top: .7rem; }
 }
 @media (max-width: 720px) {
-	.folio-site.has-moonlit-valley { --header-height: 3.2rem; --folio-footer-height: 2rem; }
+	.folio-site.has-moonlit-valley {
+		--header-height: 3.2rem;
+		--folio-footer-height: 2rem;
+	}
 	.folio-stage {
 		--stage-pad: .35rem;
 		grid-template-columns: minmax(0, 1fr);
@@ -233,17 +252,19 @@
 	}
 	.folio-index { display: contents; }
 	.folio-nav {
+		--ink: #fff;
+		--muted-ink: #f1ece6;
 		position: sticky;
 		top: 0;
 		z-index: 5;
 		padding: .25rem 0;
-		background: linear-gradient(90deg, #151a20e6, #20232be0);
-		backdrop-filter: blur(10px);
+		text-shadow: 0 1px 3px #18140fe6, 0 0 6px #18140f99;
 	}
-	.has-moonlit-valley:not([data-chapter="home"]) .folio-nav { background: #fbfaf7ed; }
 	.folio-nav ul { grid-template-columns: repeat(4, 1fr); }
-	.folio-nav a { justify-content: center; width: 100%; gap: .35rem; padding: .22rem 0; font-size: 1.09rem; }
-	.folio-nav a::before { width: .65rem; }
+	.folio-nav a { justify-content: center; width: 100%; padding: .22rem 0; font-size: 1.09rem; }
+	.folio-nav a[aria-current="page"] { font-weight: 700; }
+	.folio-nav a:focus-visible { color: var(--ink); outline: 2px solid currentColor; outline-offset: -2px; }
+	.folio-nav a::before { content: none; }
 	.chapter-stack { grid-row: 2; }
 	.folio-details { grid-row: 3; margin: 0; padding: .55rem 0 .15rem; }
 	.folio-education h2 { margin-bottom: .35rem; font-size: 1.05rem; }

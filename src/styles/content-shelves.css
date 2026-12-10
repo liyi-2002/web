@@ -4,7 +4,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
-  color: #252522;
+  color: var(--ink);
   background: transparent;
   user-select: none;
 }
@@ -33,11 +33,11 @@
 }
 .gallery-print[hidden], .gallery-nav[hidden] { display: none; }
 .gallery-print:focus-visible, .gallery-nav:focus-visible {
-  outline: 2px solid #74684c;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .gallery-viewport:focus-visible {
-  outline: 1px solid #a8a18e;
+  outline: 1px solid var(--muted-ink);
   outline-offset: -3px;
 }
 .content-folder[data-ready] .gallery-viewport {
@@ -94,7 +94,7 @@
   text-overflow: ellipsis;
 }
 .gallery-label strong { font-weight: 400; }
-.gallery-label span { font-size: .85em; color: #716d63; }
+.gallery-label span { font-size: .85em; color: var(--muted-ink); }
 .gallery-footer {
   display: flex;
   justify-content: center;
@@ -119,14 +119,14 @@
   background: transparent;
   border: 0;
   border-radius: 50%;
-  color: #504e48;
+  color: var(--muted-ink);
   cursor: pointer;
 }
 [data-ready] .gallery-nav:not([hidden]) { display: grid; }
 .gallery-nav:disabled { opacity: .35; cursor: default; }
 .gallery-nav svg { width: 1.14rem; height: .8rem; fill: none; stroke: currentColor; stroke-width: 1.35; }
 @media (hover: hover) {
-  .gallery-nav:not(:disabled):hover { background: #e6e3da; color: #161a1c; }
+  .gallery-nav:not(:disabled):hover { background: var(--rule); color: var(--ink); }
 }
 @container (max-height: 22rem) {
   .gallery-footer { padding-bottom: .25rem; }

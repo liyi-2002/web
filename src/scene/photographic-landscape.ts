@@ -2,6 +2,7 @@ import {
 	LinearFilter, Mesh, NoToneMapping, OrthographicCamera, PlaneGeometry,
 	Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from 'three';
+import { HOME_BACKDROP } from '../consts';
 
 /** Apply pointer parallax to the background photograph. */
 export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => void {
@@ -12,14 +13,13 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		canvas.dataset.scene = 'fallback';
 		return () => {};
 	}
-	const mobile = window.matchMedia('(max-width: 720px)').matches;
+	const mobile = window.matchMedia('(max-width: 720px)');
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const scene = new Scene();
 	const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
 	camera.position.z = 1;
 	renderer.toneMapping = NoToneMapping;
 	renderer.outputColorSpace = SRGBColorSpace;
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
 	const target = new Vector2();
 	const pointer = new Vector2();
 	const cover = new Vector2(1, 1);
@@ -31,19 +31,23 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 	let ready = false;
 	let shaderFailed = false;
 
-	const photo = new TextureLoader().load(
-		mobile ? '/landscape/wellington-stars-mobile.webp' : '/landscape/wellington-stars.webp',
-		() => {
-			if (disposed) return;
+	const loader = new TextureLoader();
+	function loadPhoto() {
+		const texture = loader.load(mobile.matches ? HOME_BACKDROP.mobile : HOME_BACKDROP.desktop, () => {
+			if (disposed || photo !== texture) return;
 			ready = true;
 			resize();
-		}, undefined,
-		() => { if (!disposed) { dispose(); canvas.dataset.scene = 'fallback'; } },
-	);
-	photo.colorSpace = SRGBColorSpace;
-	photo.minFilter = LinearFilter;
-	photo.magFilter = LinearFilter;
-	photo.generateMipmaps = false;
+		}, undefined, () => {
+			if (!disposed && photo === texture) canvas.dataset.scene = 'fallback';
+		});
+		texture.colorSpace = SRGBColorSpace;
+		texture.minFilter = LinearFilter;
+		texture.magFilter = LinearFilter;
+		texture.generateMipmaps = false;
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile.matches ? 1.25 : 1.5));
+		return texture;
+	}
+	let photo = loadPhoto();
 	const material = new ShaderMaterial({
 		name: 'photographic-landscape-parallax',
 		depthTest: false, depthWrite: false, toneMapped: false,
@@ -69,6 +73,13 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 	scene.add(new Mesh(geometry, material));
 	renderer.debug.onShaderError = () => { shaderFailed = true; };
 
+	function changePhoto() {
+		ready = false;
+		canvas.dataset.scene = 'loading';
+		photo.dispose();
+		photo = loadPhoto();
+		material.uniforms.uPhoto.value = photo;
+	}
 	function resize() {
 		if (disposed) return;
 		const width = canvas.clientWidth || window.innerWidth;
@@ -130,6 +141,7 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		if (disposed) return;
 		disposed = true;
 		cancelAnimationFrame(frame);
+		mobile.removeEventListener('change', changePhoto);
 		window.removeEventListener('resize', resize);
 		window.removeEventListener('pointermove', move);
 		window.removeEventListener('blur', center);
@@ -142,6 +154,7 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		geometry.dispose(); material.dispose(); photo.dispose(); renderer.dispose();
 		canvas.dataset.scene = 'disposed';
 	}
+	mobile.addEventListener('change', changePhoto);
 	window.addEventListener('resize', resize, { passive: true });
 	window.addEventListener('pointermove', move, { passive: true });
 	window.addEventListener('blur', center);

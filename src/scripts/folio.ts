@@ -1,4 +1,3 @@
-import { enableCardDragging } from './tray-drag';
 import { enableContentFolders } from './content-folder';
 
 type Destination = { page: HTMLElement; url: URL };
@@ -8,7 +7,6 @@ function mountChapters(stage: HTMLElement) {
 	const pages = Array.from(tray.querySelectorAll<HTMLElement>('[data-page]'));
 	const nav = Array.from(stage.querySelectorAll<HTMLAnchorElement>('.folio-nav a[data-folio-link]'));
 	const status = stage.querySelector<HTMLElement>('[data-folio-status]');
-	const dragging = enableCardDragging(tray);
 	const gallery = enableContentFolders(tray);
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 	const motions: Animation[] = [];
@@ -26,7 +24,6 @@ function mountChapters(stage: HTMLElement) {
 
 	function syncLocation(page: HTMLElement) {
 		const key = page.dataset.page!;
-		stage.dataset.chapter = key;
 		if (document.body.dataset.chapter !== key) {
 			document.body.dataset.chapter = key;
 			document.dispatchEvent(new Event('folio:chapterchange'));
@@ -56,15 +53,8 @@ function mountChapters(stage: HTMLElement) {
 
 	function revealEntry() {
 		if (!pendingEntry || target || hasOverlay() || document.hidden || current.dataset.page !== pendingEntry.section) return;
-		const id = pendingEntry.id;
-		const link = Array.from(current.querySelectorAll<HTMLElement>('[data-editorial-index] a[data-entry-id]'))
-			.find(item => item.dataset.entryId === id);
-		if (link) {
-			link.focus({ preventScroll: true });
-			link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-		} else if (gallery.select(pendingEntry.section, id)) {
-			current.querySelector('[data-gallery-viewport]')?.scrollIntoView({ block: 'nearest' });
-		} else return;
+		if (!gallery.select(pendingEntry.section, pendingEntry.id)) return;
+		current.querySelector('[data-gallery-viewport]')?.scrollIntoView({ block: 'nearest' });
 		pendingEntry = null;
 	}
 
@@ -87,7 +77,6 @@ function mountChapters(stage: HTMLElement) {
 		}
 		delete tray.dataset.transitioning;
 		tray.removeAttribute('aria-busy');
-		dragging.reflow(current);
 		if (hasOverlay()) gallery.pause();
 		else gallery.refresh();
 		if (status) status.textContent = current.dataset.label || '';
@@ -107,7 +96,9 @@ function mountChapters(stage: HTMLElement) {
 			return;
 		}
 
-		const direction = Math.sign(pages.indexOf(next.page) - pages.indexOf(target?.page ?? current));
+		const previous = target?.page ?? current;
+		const direction = Math.sign(pages.indexOf(next.page) - pages.indexOf(previous));
+		const crossesHome = previous.dataset.page === 'home' || next.page.dataset.page === 'home';
 		// Read the on-screen poses before cancelling an interrupted transition.
 		const visible = new Map<HTMLElement, Keyframe>();
 		for (const page of pages) {
@@ -116,7 +107,6 @@ function mountChapters(stage: HTMLElement) {
 			if (Number(style.opacity) > .001) visible.set(page, { opacity: style.opacity, transform: style.transform });
 		}
 		cancelMotions();
-		dragging.cancel();
 		gallery.pause();
 		target = next;
 		syncLocation(next.page);
@@ -136,19 +126,22 @@ function mountChapters(stage: HTMLElement) {
 			return;
 		}
 
-		const shift = reduced.matches ? 0 : direction * Math.min(64, tray.clientWidth * .055);
-		const duration = reduced.matches ? 160 : 430;
-		const easing = 'cubic-bezier(.22,.72,.24,1)';
+		const shift = crossesHome ? 0 : direction * Math.min(24, tray.clientWidth * .035);
+		const start = visible.get(next.page);
+		const duration = reduced.matches ? 200 : crossesHome ? 620 : 480;
+		const delay = start || reduced.matches ? 0 : crossesHome ? 60 : 40;
 		for (const [page, pose] of visible) {
 			if (page === next.page) continue;
-			motions.push(page.animate([pose, { opacity: 0, transform: `translateX(${-shift * .55}px)` }], {
-				duration: duration * .73, easing, fill: 'both',
+			const exit = reduced.matches ? 'none' : `translate(${-shift * .5}px, -5px)`;
+			motions.push(page.animate([pose, { opacity: 0, transform: exit }], {
+				duration: duration * .67, easing: 'ease-in-out', fill: 'both',
 			}));
 		}
+		const enter = reduced.matches ? 'none' : `translate(${shift}px, ${crossesHome ? 14 : 6}px)`;
 		const entrance = next.page.animate([
-			visible.get(next.page) ?? { opacity: 0, transform: `translateX(${shift}px)` },
+			start ?? { opacity: 0, transform: enter },
 			{ opacity: 1, transform: 'none' },
-		], { duration, easing, fill: 'both' });
+		], { delay, duration, easing: 'cubic-bezier(.25,.72,.27,1)', fill: 'both' });
 		motions.push(entrance);
 		entrance.onfinish = () => { if (target) settle(target); };
 	}
@@ -183,7 +176,6 @@ function mountChapters(stage: HTMLElement) {
 	}, { signal });
 	document.addEventListener('folio:overlay', () => {
 		if (hasOverlay()) {
-			dragging.cancel();
 			gallery.pause();
 		} else if (!target) {
 			gallery.refresh();
@@ -207,10 +199,7 @@ function mountChapters(stage: HTMLElement) {
 	}, { signal });
 
 	syncLocation(current);
-	const observer = new ResizeObserver(() => {
-		if (!target) dragging.reflow(current);
-		revealEntry();
-	});
+	const observer = new ResizeObserver(revealEntry);
 	observer.observe(tray);
 	if (import.meta.hot) import.meta.hot.dispose(() => {
 		events.abort();

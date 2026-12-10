@@ -9,7 +9,7 @@ const entries = [...items].sort((a, b) => b.date.getTime() - a.date.getTime());
 const lead = entries[0];
 ---
 
-<section class="sharing-index" data-editorial-index aria-label="分享文章">
+<section class="sharing-index" aria-label="分享文章">
   <ChapterHeading title="分享" english="Sharing" inline />
   {lead ? (
     <div class="spread">
@@ -24,12 +24,12 @@ const lead = entries[0];
       </a>
       <section class="catalog" aria-labelledby="sharing-catalog-title">
         <h4 id="sharing-catalog-title">文章目录</h4>
-        <ul data-editorial-scroll>
+        <ul>
           {entries.map(entry => {
             const title = entry.catalogTitle ?? entry.title;
             const date = entry.date.toISOString().slice(0, 10);
             return <li>
-              <a href={entry.href} data-entry-id={entry.id} title={title}>
+              <a href={entry.href} title={title}>
                 <span class="entry-category">{entry.tags[0] || '分享'}</span>
                 <span class="divider" aria-hidden="true">|</span>
                 <span class="entry-title">{title}</span>
@@ -96,7 +96,14 @@ const lead = entries[0];
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
-  .catalog { display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: 100%; }
+  .catalog {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    text-shadow: 0 1px 3px #18120e;
+  }
   .catalog h4 {
     margin: 0;
     padding-bottom: clamp(.6rem, 1.3cqw, 1.2rem);
@@ -121,7 +128,7 @@ const lead = entries[0];
   .entry-category, .catalog time { color: var(--muted-ink); font-size: .85em; }
   .catalog time { font-family: 'Times New Roman', serif; font-variant-numeric: tabular-nums; }
   .divider { color: var(--muted-ink); font-size: .82em; }
-  .catalog a:focus-visible, .catalog a[data-selected] { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .catalog a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .lead:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .empty { color: var(--muted-ink); }
   @media (hover: hover) {

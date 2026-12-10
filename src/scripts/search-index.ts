@@ -1,41 +1,118 @@
 export type SearchSection = 'sharing' | 'notes' | 'photography';
+export type SearchPassage = { heading: string; anchor: string; text: string };
 export type SearchEntry = {
 	id: string;
 	section: SearchSection;
 	title: string;
+	catalogTitle?: string;
 	description: string;
 	tags: string[];
+	passages?: SearchPassage[];
 	date?: string;
 	href: string;
 };
-export type SearchFilter = SearchSection | 'all';
+export type SearchSuggestion = {
+	entry: SearchEntry;
+	passage?: { heading: string; anchor: string; snippet: string };
+};
 
 export const searchSectionLabels: Record<SearchSection, string> = { sharing: '分享', notes: '手记', photography: '摄影' };
 
 function normalizeSearch(value: string) {
-	return value.normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+	return value.normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+		// Common spellings such as RNA-seq, RNA‑seq and RNAseq share a key.
+		.replace(/([a-z0-9])[-‐‑‒–—−](?=[a-z0-9])/g, '$1')
+		.replace(/\s+/g, ' ').trim();
 }
 
 export function buildSearchIndex(entries: SearchEntry[]) {
 	return entries.map(entry => ({
 		entry,
-		title: normalizeSearch(entry.title),
+		titles: [entry.title, entry.catalogTitle ?? ''].map(normalizeSearch),
 		tags: entry.tags.map(normalizeSearch),
-		text: normalizeSearch([entry.title, entry.description, ...entry.tags].join(' ')),
+		description: normalizeSearch(entry.description),
+		passages: (entry.passages ?? []).map(source => {
+			const heading = normalizeSearch(source.heading);
+			const unnumberedHeading = heading.replace(/^(?:\d+(?:\.\d+)*|[a-z])\.\s+/, '');
+			return { source, heading, unnumberedHeading, text: normalizeSearch(source.text) };
+		}),
 		date: entry.date ? Date.parse(entry.date) || 0 : 0,
 	}));
 }
 
-export function searchIndex(index: ReturnType<typeof buildSearchIndex>, query: string, section: SearchFilter = 'all') {
+type SearchIndex = ReturnType<typeof buildSearchIndex>;
+type IndexedEntry = SearchIndex[number];
+type IndexedPassage = IndexedEntry['passages'][number];
+type Match = { score: number; passage?: IndexedPassage; bodyTerms?: string[] };
+
+function phraseScore(text: string, phrase: string) {
+	if (text === phrase) return 3;
+	if (text.startsWith(phrase)) return 2;
+	return text.includes(phrase) ? 1 : 0;
+}
+
+function bestMatch(item: IndexedEntry, phrase: string, terms: string[]): Match | undefined {
+	const titleScore = Math.max(...item.titles.map(title => phraseScore(title, phrase)));
+	if (titleScore) return { score: 100 + titleScore };
+	const fields = [...item.titles, ...item.tags];
+	const remaining = terms.filter(term => !fields.some(field => field.includes(term)));
+	if (!remaining.length) return { score: item.tags.includes(phrase) ? 95 : 90 };
+
+	const requiredInPassage = remaining.filter(term => !item.description.includes(term));
+	let best: Match | undefined = requiredInPassage.length ? undefined : { score: 20 };
+	for (const passage of item.passages) {
+		const inHeading = (term: string) => passage.heading.includes(term);
+		const inPassage = (term: string) => inHeading(term) || passage.text.includes(term);
+		if (!requiredInPassage.every(inPassage)) continue;
+		const coverage = remaining.filter(inPassage).length / remaining.length;
+		if (!coverage) continue;
+		const headingCoverage = remaining.filter(inHeading).length / remaining.length;
+		const score = 15 + 20 * coverage + 20 * headingCoverage
+			+ 7 * Math.max(phraseScore(passage.heading, phrase), phraseScore(passage.unnumberedHeading, phrase))
+			+ (passage.text.includes(phrase) ? 3 : 0);
+		const preferAnchoredMatch = score === best?.score && passage.source.anchor && !best.passage?.source.anchor;
+		if (!best || score > best.score || preferAnchoredMatch) {
+			best = { score, passage, bodyTerms: remaining.filter(term => !inHeading(term) && passage.text.includes(term)) };
+		}
+	}
+	return best;
+}
+
+function snippet(passage: IndexedPassage, phrase: string, terms: string[]) {
+	if (!terms.length) return passage.source.heading;
+	const content = passage.source.text.replace(/\s+/g, ' ').trim();
+	const fullMatch = passage.text.indexOf(phrase);
+	const hit = fullMatch >= 0 ? fullMatch : Math.min(...terms.map(term => passage.text.indexOf(term)));
+	// Locate the hit in the original spelling. Normalization can change offsets,
+	// for example when the text before a match contains hyphens or ligatures.
+	let low = 0;
+	let high = content.length;
+	while (low < high) {
+		const middle = Math.floor((low + high) / 2);
+		if (normalizeSearch(content.slice(0, middle)).length < hit) low = middle + 1;
+		else high = middle;
+	}
+	const start = Math.max(0, low - 8);
+	const end = start + 90;
+	// Keep UTF-16 surrogate pairs intact at the display boundaries.
+	const excerpt = content.slice(start, end).replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g, '').trim();
+	return (start ? '…' : '') + excerpt + (end < content.length ? '…' : '');
+}
+
+export function searchSuggestions(index: SearchIndex, query: string): SearchSuggestion[] {
 	const phrase = normalizeSearch(query);
-	const terms = phrase.split(' ').filter(Boolean);
-	return index
-		.filter(item => (section === 'all' || item.entry.section === section) && terms.every(term => item.text.includes(term)))
-		.map(item => ({
-			...item,
-			score: !phrase ? 0 : (item.title === phrase ? 120 : item.title.startsWith(phrase) ? 70 : item.title.includes(phrase) ? 45 : 0)
-				+ terms.reduce((sum, term) => sum + (item.title.includes(term) ? 12 : 0) + (item.tags.some(tag => tag.includes(term)) ? 20 : 0), 0),
-		}))
-		.sort((a, b) => b.score - a.score || b.date - a.date || a.entry.id.localeCompare(b.entry.id))
-		.map(item => item.entry);
+	if (!phrase) return [];
+	const terms = [...new Set(phrase.split(' '))];
+	const matches: { item: IndexedEntry; match: Match }[] = [];
+	for (const item of index) {
+		const match = bestMatch(item, phrase, terms);
+		if (match) matches.push({ item, match });
+	}
+	return matches.sort((a, b) => b.match.score - a.match.score || b.item.date - a.item.date
+		|| a.item.entry.id.localeCompare(b.item.entry.id)).map(({ item, match }) => {
+		const { entry } = item;
+		if (!match.passage) return { entry };
+		const { heading, anchor } = match.passage.source;
+		return { entry, passage: { heading, anchor, snippet: snippet(match.passage, phrase, match.bodyTerms ?? []) } };
+	});
 }

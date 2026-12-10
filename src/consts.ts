@@ -1,5 +1,12 @@
 export const SITE_TITLE = "LiYi's Channel";
 export const SITE_DESCRIPTION = 'Notes, projects, and photography by Li Yi.';
+export const HOME_BACKDROP = {
+	desktop: '/landscape/sunlit-cat.webp',
+	mobile: '/landscape/sunlit-cat-mobile.webp',
+	width: 3200,
+	height: 2222,
+	alt: '阳光里，一只黑白猫卧在地毯上',
+} as const;
 
 // Shared by static pages and the metadata used during chapter navigation.
 export const PAGE_METADATA = {

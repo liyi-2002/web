@@ -1,26 +1,19 @@
 ---
 import SiteLayout from './SiteLayout.astro';
-import CardFinish from '../components/CardFinish.astro';
-import PaperPin from '../components/PaperPin.astro';
 import ContentFolder from '../components/ContentFolder.astro';
 import SharingIndex from '../components/SharingIndex.astro';
 import NotesJournal from '../components/NotesJournal.astro';
-import CardCalendar from '../components/CardCalendar.astro';
-import RecentUpdates from '../components/RecentUpdates.astro';
-import CardMoon from '../components/CardMoon.astro';
 import SiteSearch from '../components/SiteSearch.astro';
 import PhotoLightbox from '../components/PhotoLightbox.astro';
 import { getSiteContent } from '../data/site-content';
 import { SITE_SECTIONS as sections, SITE_TITLE } from '../consts';
-import { folioCards } from '../data/folio-cards';
-import '../styles/folio-cards.css';
 const education = [
 	{ school: 'Zhejiang University', degree: 'M.S. in Agronomy & Seed Industry', dates: '2025–2028' },
 	{ school: 'Northeast Agricultural University', degree: 'B.S. in Smart Agriculture', dates: '2021–2025' },
 ];
 const entries = await getSiteContent();
 const searchEntries = entries.map(entry => ({
-	id: entry.id, section: entry.section, title: entry.title, description: entry.description,
+	id: entry.id, section: entry.section, title: entry.title, catalogTitle: entry.catalogTitle, description: entry.description,
 	tags: entry.tags, date: entry.updated.toISOString(), href: entry.href,
 }));
 const photos = entries.flatMap(entry => entry.photo ? [{
@@ -38,7 +31,7 @@ const { title, description, current } = Astro.props;
 
 <SiteLayout title={title} description={description} folio chapter={current}>
 	<SiteSearch slot="tools" entries={searchEntries} />
-	<div class="folio-stage" data-folio data-chapter={current}>
+	<div class="folio-stage" data-folio>
 		<aside class="folio-index" aria-label="个人信息与目录">
 			<h1 class="sr-only" lang="en">{SITE_TITLE}</h1>
 			<nav aria-label="主导航" class="folio-nav">
@@ -83,27 +76,18 @@ const { title, description, current } = Astro.props;
 					aria-label={label}
 				>
 					<h2 class="sr-only" tabindex="-1">{label}</h2>
-					{key === 'home' ? folioCards.home.map(card => (
-					<div class="tray-card-wrap" data-card={card.id}>
-						<div class:list={['tray-card', 'tray-card--' + card.shape]} role="group" aria-label={label + ' · ' + card.label}>
-							<CardFinish shape={card.shape} />
-							<PaperPin tone={card.id === 'postcard' ? 'champagne' : 'silver'} />
-							{card.id === 'postcard' && <CardCalendar />}
-							{card.id === 'letter' && <RecentUpdates entries={entries} />}
-							{card.id === 'bookmark' && <CardMoon />}
-						</div>
-					</div>
-					)) : key === 'sharing' ? (
+					{key === 'sharing' && (
 						<SharingIndex items={entries.filter(entry => entry.section === key)} />
-					) : key === 'notes' ? (
+					)}
+					{key === 'notes' && (
 						<NotesJournal items={entries.filter(entry => entry.section === key)} />
-					) : (
+					)}
+					{key === 'photography' && (
 						<ContentFolder items={entries.filter(entry => entry.section === key)} />
 					)}
 				</section>
 			))}
 		</div>
-		<p class="sr-only" id="paper-instructions">拖动卡纸可调整位置。聚焦后可用方向键移动，按住 Shift 可加大步幅，Esc 可取消当前拖动。</p>
 		<p class="sr-only" aria-live="polite" data-folio-status></p>
 	</div>
 	<PhotoLightbox photos={photos} />

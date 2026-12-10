@@ -15,6 +15,6 @@ heroImageAlt: "蓝色 DNA 双螺旋串起麦穗、鱼和猛犸象等生物，右
 
 模型捕捉到的部分信号能对应到已知的生物学特征，例如外显子与内含子的交界、转录因子结合位点和蛋白质结构。团队也评估了模型生成的长序列，并通过实验验证了它对染色质开放程度的部分设计结果。模型参数、代码和训练数据集 OpenGenome2 均已公开。
 
-*封面插画来自 [Arc Institute](https://github.com/ArcInstitute/evo2/blob/53f195997257c56c00e5ef8d33a54f5baad143a6/evo2.jpg)。*
+*封面插画由 Arc Institute 创作，按 CC BY-SA 许可发布。本站对图片做了缩放和格式转换，生成的各尺寸版本沿用同一许可。 [GitHub 原图](https://github.com/ArcInstitute/evo2/blob/53f195997257c56c00e5ef8d33a54f5baad143a6/evo2.jpg) · [图片授权说明](https://www.eurekalert.org/multimedia/1117355)*
 
 [阅读 Nature 原文 · Genome modelling and design across all domains of life with Evo 2](https://www.nature.com/articles/s41586-026-10176-5)

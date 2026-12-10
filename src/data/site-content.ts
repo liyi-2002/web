@@ -17,7 +17,7 @@ export type SiteEntry = {
 	photo?: { thumbnail: string; alt: string; width: number; height: number; camera?: string; location?: string };
 };
 
-/** One published catalogue feeds the cards, search and recent updates. */
+/** Shared catalogue for the content sections and site search. */
 export async function getSiteContent(): Promise<SiteEntry[]> {
 	const [posts, photos] = await Promise.all([
 		getCollection('blog', ({ data }) => !data.draft),

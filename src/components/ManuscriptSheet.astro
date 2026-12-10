@@ -50,43 +50,9 @@ const editX = left + between(23, 61);
 const strike = `M${editX} ${editY}q17 2 34 -2m-29 3q12 -3 23 -3`;
 const noteY = lines[rows - 2].y + 6;
 const marginNote = index % 3 === 0 ? penLine(136, noteY, 24) : '';
-const tilt = between(-18, 20) / 10;
 ---
-<div class="manuscript" data-stock={index % 4} aria-hidden="true">
-  <svg viewBox="0 0 180 217" preserveAspectRatio="none" focusable="false">
-    <g class="strokes" transform={`rotate(${tilt} 90 108)`}>
-      {lines.map(line => <path d={line.d} opacity={line.opacity} />)}
-      {index % 4 !== 1 && <path class="edit" d={strike} />}
-      {marginNote && <path class="edit aside" d={marginNote} transform={`rotate(-10 136 ${noteY})`} />}
-    </g>
-  </svg>
-</div>
-
-<style>
-  .manuscript {
-    --stock: #fbfaf5;
-    --ink: #56564e;
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: linear-gradient(108deg, #ffffff87, transparent 44%, #b7b5a70d), var(--stock);
-    box-shadow: inset 0 0 0 1px #54564d12;
-    pointer-events: none;
-    user-select: none;
-  }
-  .manuscript[data-stock='1'] { --stock: #f6f6f1; --ink: #555b57; }
-  .manuscript[data-stock='2'] { --stock: #fbf8f1; --ink: #625b51; }
-  .manuscript[data-stock='3'] { --stock: #f8f7f3; --ink: #53575a; }
-  .manuscript svg { display: block; width: 100%; height: 100%; }
-  .strokes {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1.05;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: blur(.34px);
-  }
-  .edit { stroke: #807365; stroke-width: .85; opacity: .75; }
-  .aside { opacity: .62; }
-</style>
+<svg class="manuscript" viewBox="0 0 180 217">
+  {lines.map(line => <path d={line.d} opacity={line.opacity} />)}
+  {index % 4 !== 1 && <path d={strike} />}
+  {marginNote && <path d={marginNote} />}
+</svg>
