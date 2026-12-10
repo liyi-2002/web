@@ -106,9 +106,25 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 		margin-inline: auto;
 	}
 
+	:global(body.folio-site:has(.article--sharing)) {
+		--background: #fff;
+		--paper: #fff;
+		--surface: #fff;
+		--ink: #000;
+		--muted-ink: #000;
+		--accent: #000;
+		--rule: #d4d4d4;
+	}
+
+	:global(body.folio-site:has(.article--sharing))::before {
+		content: none;
+	}
+
 	.article--sharing {
 		--site-font: var(--sharing-font);
 		font-family: var(--site-font);
+		border-color: var(--line);
+		box-shadow: none;
 	}
 
 	.article-header {
@@ -212,19 +228,18 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 
 	.article--sharing .prose :global(:not(pre) > code) {
 		padding: .08em .33em;
+		border: 1px solid var(--line);
 		border-radius: .25em;
-		background: #f5e9e2;
-		color: #84392c;
 		font-family: inherit;
 		font-size: .95em;
 	}
 
 	.article--sharing .prose :global(pre.astro-code) {
 		padding: 0;
-		border: 1px solid #dfd5c5;
+		border: 1px solid var(--line);
 		border-radius: .5rem;
-		background-color: #faf8f3 !important;
-		color: var(--shiki-light, #302c27) !important;
+		background-color: var(--surface) !important;
+		color: var(--text) !important;
 		font: .875rem/1.65 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
 		tab-size: 4;
 	}
@@ -232,7 +247,7 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 	.article--sharing .prose :global(.code-frame) {
 		min-width: 0;
 		overflow: hidden;
-		border: 1px solid #dfd5c5;
+		border: 1px solid var(--line);
 		border-radius: .5rem;
 	}
 
@@ -248,9 +263,8 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 		justify-content: space-between;
 		gap: .6rem;
 		padding: .25rem .55rem .25rem 1rem;
-		border-bottom: 1px solid #e5dccc;
-		background: #f2ece0;
-		color: #605545;
+		border-bottom: 1px solid var(--line);
+		background: var(--surface);
 	}
 
 	.article--sharing .prose :global(.code-language) {
@@ -272,8 +286,7 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 	}
 
 	.article--sharing .prose :global(.code-copy:hover) {
-		border-color: #ded3c0;
-		background: #ece2d1;
+		border-color: currentColor;
 	}
 
 	.article--sharing .prose :global(.code-copy:focus-visible) {

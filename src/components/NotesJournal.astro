@@ -1,7 +1,6 @@
 ---
 import type { SiteEntry } from '../data/site-content';
 import ChapterHeading from './ChapterHeading.astro';
-import ManuscriptScene from './ManuscriptScene.astro';
 
 interface Props { items: SiteEntry[] }
 const months = new Map<string, SiteEntry[]>();
@@ -42,17 +41,13 @@ for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf(
       </div>
     </div>
   </div>
-  <ManuscriptScene />
 </section>
 
 <style>
-  :global(.chapter-page[data-page="notes"]) { container-name: journal-page; }
   .journal {
     display: grid;
-    grid-template-areas: "heading heading" "book papers";
-    grid-template-columns: minmax(0, min(65%, 56rem)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: clamp(.75rem, 2.5cqw, 2.5rem);
     row-gap: clamp(.6rem, 3.5cqh, 2rem);
     justify-items: start;
     align-items: start;
@@ -63,12 +58,11 @@ for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf(
     color: var(--ink);
   }
   .notebook {
-    grid-area: book;
     --spine: clamp(.66rem, 1.8cqw, 1.45rem);
     --cover-rim: clamp(.33rem, .85cqw, .7rem);
     position: relative;
     isolation: isolate;
-    width: min(100%, 56rem);
+    width: min(65%, 56rem);
     height: 100%;
     max-height: 38rem;
     min-height: 0;
@@ -158,12 +152,8 @@ for (const entry of [...items].sort((a, b) => b.date.valueOf() - a.date.valueOf(
   @media (hover: hover) {
     .journal-month a:hover h5 { text-decoration: underline; text-underline-offset: .2em; }
   }
-  @container journal-page (max-width: 36rem) {
-    .journal {
-      grid-template-areas: "heading" "book" "papers";
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr) clamp(3.25rem, 18cqh, 8rem);
-      row-gap: clamp(.4rem, 2.5cqh, 1rem);
-    }
+  @container (max-width: 36rem) {
+    .journal { row-gap: clamp(.4rem, 2.5cqh, 1rem); }
+    .notebook { width: 100%; }
   }
 </style>
