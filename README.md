@@ -1,39 +1,20 @@
 # LiYi's Channel
 
-李毅的个人网站，记录分享、手记与摄影。在线访问：[liyizju.com](https://liyizju.com/)。
+[liyizju.com](https://liyizju.com/) 是李毅的个人网站，设有分享、手记和摄影栏目，分享内容以生物信息学为主。
 
-## 网站内容
+## 代码结构
 
-| 栏目 | 地址 | 内容 |
-| --- | --- | --- |
-| 主页 | `/` | 栏目导航、教育背景与联系方式 |
-| 分享 | `/sharing/` | 文章与资料分享 |
-| 手记 | `/notes/` | 日常记录与随笔 |
-| 摄影 | `/photography/` | 照片与拍摄记录 |
+| 目录 | 用途 |
+| --- | --- |
+| [src/pages](src/pages) | 首页、栏目页和文章页的路由，以及 RSS 和全文搜索索引的入口 |
+| [src/layouts](src/layouts) · [src/components](src/components) | 栏目和文章的布局，以及导航、搜索框和照片查看器等组件 |
+| [src/content](src/content) · [src/data](src/data) | 文章与摄影条目的源文件，以及生成内容目录和搜索段落的逻辑 |
+| [src/scripts](src/scripts) · [src/scene](src/scene) | 栏目切换、搜索、照片浏览和首页背景视差 |
+| [src/styles](src/styles) · [src/assets](src/assets) · [public](public) | 样式表、文章配图，以及直接发布的背景图和站点图标 |
+| [tests](tests) · [.github/workflows](.github/workflows) | 搜索逻辑测试和网站部署流程 |
 
-四个栏目采用一屏布局，点击目录切换。主页以阳光下的猫咪为背景。分享展示最新文章封面和完整目录，手记按月份收录在线圈笔记本里。摄影采用浅色透视展厅，可拖动、滚动或使用方向键浏览，点选作品可查看大图。
+## 技术栈
 
-- 在页眉可按标题、描述和标签搜索，也可以搜文章正文中的术语和代码。选中正文匹配结果会跳到对应小节。按 `Ctrl + K` 或 `⌘ + K` 可聚焦搜索框。
-- 摄影内容：自动生成缩略图与原图，按照片条目浏览。
-
-发布新内容后，栏目和搜索会自动同步。手机端个人信息位于内容下方。
-
-## 本地运行
-
-使用 **Astro + React + Three.js**，需要 **Node.js ≥ 22.23.4**。
-
-```sh
-npm ci
-npm run dev
-```
-
-本地地址以终端输出为准。检查并预览发布版本：
-
-```sh
-npm run check
-npm test
-npm run build
-npm run preview
-```
-
-添加文章与照片见 [内容维护指南](CONTENT.md)。推送到 `main` 后，GitHub Actions 会自动构建并部署到 GitHub Pages。
+- **Astro** 将 Markdown 文章生成为静态页面，并输出 RSS 订阅和站点地图。
+- **TypeScript 和 CSS** 实现站内搜索、栏目切换和响应式布局。首页的 **React** 组件加载 **Three.js** 场景，随指针移动产生视差。
+- **Node.js** 提供构建环境，**Sharp** 处理图片。**GitHub Actions** 运行测试、构建网站，并将产物发布到 **GitHub Pages**。
