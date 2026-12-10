@@ -90,7 +90,7 @@ const { title, description, current } = Astro.props;
 		</div>
 		<p class="sr-only" aria-live="polite" data-folio-status></p>
 	</div>
-	<PhotoLightbox photos={photos} />
+	{photos.length > 0 && <PhotoLightbox photos={photos} />}
 </SiteLayout>
 
 <script>

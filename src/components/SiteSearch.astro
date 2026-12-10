@@ -125,7 +125,7 @@ const index = JSON.stringify(entries).replace(/</g, '\\u003c');
 		.site-search { width: clamp(7rem, 43vw, 12rem); }
 		.site-search__field kbd { display: none; }
 		/* Give the text its own space above the mobile navigation. */
-		:global(.folio-site.has-moonlit-valley):has(.site-search__panel:not([hidden])) {
+		:global(.folio-site.folio-chapters):has(.site-search__panel:not([hidden])) {
 			grid-template-rows: auto minmax(0, 1fr) var(--folio-footer-height);
 		}
 		.site-search:has(.site-search__panel:not([hidden])) {

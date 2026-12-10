@@ -8,7 +8,6 @@
 	--accent-text: #735629;
 	--line: #b8b8b8;
 	--page-width: 77rem;
-	--header-height: 4.6rem;
 	--gutter: clamp(1.125rem, 5vw, 5rem);
 	--site-font: 'Times New Roman', STXingkai, '华文行楷', 'Xingkai SC', 'Kaiti SC', KaiTi, serif;
 	--sharing-font: 'Times New Roman', 'Liberation Serif', SimSun, '宋体', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Noto Serif SC', serif;
@@ -61,10 +60,6 @@ button { font: inherit; }
 .skip-link:focus { transform: none; }
 .text-link { color: var(--accent-text); text-underline-offset: .28em; }
 .text-link:hover { color: var(--text); }
-
-@media (max-width: 560px) {
-	:root { --header-height: 6rem; }
-}
 
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }

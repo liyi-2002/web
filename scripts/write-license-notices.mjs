@@ -22,7 +22,10 @@ const notices = await Promise.all(packages.map(async ([name, ...files]) => {
   const text = licenses.map(license => license.trim().replace(/[ \t]+$/gm, '')).join('\n\n');
   return `${name} ${info.version}\n${'='.repeat(64)}\n${text}`;
 }));
+// Astro's prebuilt island script embeds Babel helpers without installing their package.
+const babelNotice = await readFile(new URL('./licenses/babel-helpers.txt', import.meta.url), 'utf8');
+notices.push(babelNotice.trim().replace(/\r\n/g, '\n'));
 const output = resolve(root, 'public/licenses/runtime-libraries.txt');
 await mkdir(dirname(output), { recursive: true });
-await writeFile(output, `Third-party runtime notices\nGenerated from installed package license files.\n\n${notices.join('\n\n')}\n`, 'utf8');
+await writeFile(output, `Third-party runtime notices\n\n${notices.join('\n\n')}\n`, 'utf8');
 console.log('Updated runtime library notices.');

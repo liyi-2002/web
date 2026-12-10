@@ -22,5 +22,5 @@ export default function PhotographicBackdrop() {
 			dispose?.();
 		};
 	}, []);
-	return <canvas ref={canvas} className="valley-canvas" data-scene="loading" aria-hidden="true" />;
+	return <canvas ref={canvas} className="backdrop-canvas" data-scene="loading" aria-hidden="true" />;
 }

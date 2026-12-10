@@ -23,8 +23,8 @@ const { title, description, image, imageAlt, folio = false, chapter } = Astro.pr
 	<head>
 		<BaseHead title={title} description={description} image={image} imageAlt={imageAlt} />
 	</head>
-	<body class:list={['folio-site', { 'has-moonlit-valley': folio }]} data-chapter={chapter}>
-		{folio && <LandscapeBackdrop />}
+	<body class:list={['folio-site', { 'folio-chapters': folio }]} data-chapter={chapter}>
+		{folio && <LandscapeBackdrop isHome={chapter === 'home'} />}
 		<a class="skip-link" href="#main">跳到正文</a>
 		<Header compact={folio}><slot name="tools" /></Header>
 		<main id="main" tabindex={folio ? -1 : 0}>

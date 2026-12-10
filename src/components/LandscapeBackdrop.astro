@@ -1,15 +1,18 @@
 ---
 import PhotographicBackdrop from './PhotographicBackdrop';
 import { HOME_BACKDROP } from '../consts';
+
+interface Props { isHome: boolean }
+const { isHome } = Astro.props;
 ---
 
 <div class="landscape-background" aria-hidden="true">
-	<picture class="valley-poster">
+	<picture class="backdrop-poster">
 		<source media="(max-width: 720px)" srcset={HOME_BACKDROP.mobile} />
-		<img src={HOME_BACKDROP.desktop} alt="" width={HOME_BACKDROP.width} height={HOME_BACKDROP.height} fetchpriority="high" decoding="async" />
+		<img src={HOME_BACKDROP.desktop} alt="" width={HOME_BACKDROP.width} height={HOME_BACKDROP.height} fetchpriority={isHome ? 'high' : 'low'} decoding="async" />
 	</picture>
 	<PhotographicBackdrop client:load />
-	<div class="valley-shade"></div>
+	<div class="backdrop-shade"></div>
 </div>
 
 <style is:global>
@@ -21,22 +24,22 @@ import { HOME_BACKDROP } from '../consts';
 		pointer-events: none;
 		background: #3b302e;
 	}
-	.valley-poster, .valley-canvas, .valley-shade {
+	.backdrop-poster, .backdrop-canvas, .backdrop-shade {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 		pointer-events: none;
 	}
-	.valley-poster img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.035); }
-	.valley-canvas { display: block; opacity: 0; transition: opacity 1.4s ease; }
-	.valley-canvas[data-scene="ready"] { opacity: 1; }
-	.valley-shade {
+	.backdrop-poster img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.035); }
+	.backdrop-canvas { display: block; opacity: 0; transition: opacity 1.4s ease; }
+	.backdrop-canvas[data-scene="ready"] { opacity: 1; }
+	.backdrop-shade {
 		background:
 			linear-gradient(90deg, #201b174d, transparent 42%),
 			linear-gradient(0deg, #14121c38, transparent 30%);
 	}
 	@media (max-width: 720px) {
-		.valley-shade { background: linear-gradient(#251f193d, transparent 28%, transparent 65%, #16131e59); }
+		.backdrop-shade { background: linear-gradient(#251f193d, transparent 28%, transparent 65%, #16131e59); }
 	}
 </style>

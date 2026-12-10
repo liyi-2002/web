@@ -85,10 +85,7 @@ class SiteSearch extends HTMLElement {
 				link.dataset.section = entry.section;
 				link.setAttribute('role', 'option');
 				link.setAttribute('aria-selected', 'false');
-				const title = document.createElement('span');
-				title.className = 'search-result__title';
-				title.textContent = entry.title;
-				link.append(title);
+				link.textContent = entry.title;
 				const section = searchSectionLabels[entry.section];
 				link.setAttribute('aria-label', `${entry.title}，${section}`);
 				if (passage) {

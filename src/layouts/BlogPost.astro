@@ -25,7 +25,7 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, secti
 		{heroImage && (
 			<Image
 				class="article-image"
-				width={1200}
+				width={Math.min(1200, heroImage.width)}
 				widths={[560, 880, 1200]}
 				sizes="(max-width: 55rem) 90vw, 53rem"
 				src={heroImage}

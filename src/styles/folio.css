@@ -28,7 +28,7 @@
 		radial-gradient(ellipse at 80% 15%, #ffffff, #e4e9e3 75%),
 		#f0f2f0;
 }
-.folio-site:not(.has-moonlit-valley) {
+.folio-site:not(.folio-chapters) {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	height: 100svh;
@@ -36,12 +36,12 @@
 	min-height: 0;
 	overflow: clip;
 }
-.folio-site:not(.has-moonlit-valley) > main {
+.folio-site:not(.folio-chapters) > main {
 	min-height: 0;
 	overflow: auto;
 	overscroll-behavior: contain;
 }
-.folio-site.has-moonlit-valley {
+.folio-site.folio-chapters {
 	--chapter-background: #423e37;
 	--chapter-photo: url('/landscape/coastal-arch.webp');
 	--header-height: clamp(3.5rem, 8svh, 5.5rem);
@@ -62,9 +62,9 @@
 	min-height: 0;
 	overflow: clip;
 }
-.has-moonlit-valley > main { min-height: 0; min-width: 0; }
-.has-moonlit-valley::before,
-.has-moonlit-valley::after {
+.folio-chapters > main { min-height: 0; min-width: 0; }
+.folio-chapters::before,
+.folio-chapters::after {
 	content: '';
 	position: fixed;
 	inset: 0;
@@ -73,44 +73,44 @@
 	opacity: 0;
 	transition: opacity 680ms cubic-bezier(.38,.04,.22,1);
 }
-.has-moonlit-valley::before {
+.folio-chapters::before {
 	background:
 		linear-gradient(90deg, #211e1cc9, #211e1cb5 20%, #211e1c6b 45%, #211e1c85),
 		linear-gradient(180deg, #211d1a70, transparent 36%, transparent 67%, #201b1985),
 		var(--chapter-photo) center 60% / cover no-repeat var(--chapter-background);
 }
-.has-moonlit-valley::after {
+.folio-chapters::after {
 	--gallery-photo: url('/landscape/wooden-floor-slr.webp');
 	background:
 		linear-gradient(0deg, #1b1410ab, transparent 35%),
 		var(--gallery-photo) center / cover no-repeat #211f1d;
 }
 @media (max-aspect-ratio: 3/4) {
-	.folio-site.has-moonlit-valley {
+	.folio-site.folio-chapters {
 		--chapter-photo: url('/landscape/coastal-arch-mobile.webp');
 	}
-	.has-moonlit-valley::after { --gallery-photo: url('/landscape/wooden-floor-slr-mobile.webp'); }
+	.folio-chapters::after { --gallery-photo: url('/landscape/wooden-floor-slr-mobile.webp'); }
 }
-.has-moonlit-valley:not([data-chapter="home"]) {
+.folio-chapters:not([data-chapter="home"]) {
 	--background: var(--chapter-background);
 	--ink: #f5ebdf;
 	--muted-ink: #e2d1bf;
 	--accent: #f1d6b3;
 	--rule: #f0ddbf52;
 }
-.has-moonlit-valley[data-chapter="photography"] {
+.folio-chapters[data-chapter="photography"] {
 	--background: #211f1d;
 }
-.has-moonlit-valley:not([data-chapter="home"])::before,
-.has-moonlit-valley[data-chapter="photography"]::after { opacity: 1; }
+.folio-chapters:not([data-chapter="home"])::before,
+.folio-chapters[data-chapter="photography"]::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-	.has-moonlit-valley::before, .has-moonlit-valley::after { transition-duration: 200ms !important; }
+	.folio-chapters::before, .folio-chapters::after { transition-duration: 200ms !important; }
 }
 .folio-index, .folio-details, .folio-education :is(h2, p, li > span), .folio-contact a,
-.folio-site.has-moonlit-valley > footer {
+.folio-site.folio-chapters > footer {
 	transition: color 360ms ease, border-color 360ms ease, text-shadow 360ms ease;
 }
-.folio-site.has-moonlit-valley > footer {
+.folio-site.folio-chapters > footer {
 	height: 100%;
 	min-height: 0;
 	padding-block: 0;
@@ -140,7 +140,7 @@
 	scrollbar-width: thin;
 	padding-block: clamp(.75rem, 4svh, 3rem) 1rem;
 }
-.has-moonlit-valley[data-chapter="home"] :is(.folio-index, .wordmark) {
+.folio-chapters[data-chapter="home"] :is(.folio-index, .wordmark) {
 	text-shadow: 0 1px 8px #070c11;
 }
 .folio-nav ul, .folio-education ul {
@@ -240,7 +240,7 @@
 	.folio-contact { margin-top: .7rem; }
 }
 @media (max-width: 720px) {
-	.folio-site.has-moonlit-valley {
+	.folio-site.folio-chapters {
 		--header-height: 3.2rem;
 		--folio-footer-height: 2rem;
 	}
@@ -272,7 +272,7 @@
 	.folio-contact { display: flex; flex-wrap: wrap; column-gap: .9rem; margin-top: .33rem; font-size: .82rem; }
 }
 @media (max-width: 720px) and (max-height: 700px) {
-	.folio-site.has-moonlit-valley { --header-height: 2.55rem; --folio-footer-height: 1.45rem; }
+	.folio-site.folio-chapters { --header-height: 2.55rem; --folio-footer-height: 1.45rem; }
 	.folio-stage { gap: .25rem; --stage-pad: .12rem; }
 	.folio-nav { padding: 0; }
 	.folio-details { padding-top: .25rem; }
@@ -282,7 +282,7 @@
 	.folio-contact { column-gap: .55rem; }
 }
 @media (min-width: 721px) and (max-height: 500px) {
-	.folio-site.has-moonlit-valley { --header-height: 2.8rem; --folio-footer-height: 1.6rem; }
+	.folio-site.folio-chapters { --header-height: 2.8rem; --folio-footer-height: 1.6rem; }
 	.folio-nav ul { grid-template-columns: 1fr 1fr; }
 	.folio-nav a { font-size: 1.07rem; }
 	.folio-details { margin-top: .6rem; padding-top: .5rem; }
