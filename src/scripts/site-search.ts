@@ -57,6 +57,9 @@ class SiteSearch extends HTMLElement {
 		let active = -1;
 		let lastQuery = '';
 		let composing = false;
+		// Some IMEs end composition before sending the keydown that accepts the candidate.
+		const isImeKey = (event: { isComposing: boolean; keyCode: number }) =>
+			composing || event.isComposing || event.keyCode === 229;
 
 		const setActive = (position: number) => {
 			if (active >= 0) options[active].setAttribute('aria-selected', 'false');
@@ -85,10 +88,10 @@ class SiteSearch extends HTMLElement {
 			const sameQuery = !panel.hidden && query === lastQuery;
 			if (sameQuery && !refresh) return;
 			const selected = sameQuery ? options[active] : undefined;
-			const matches = searchSuggestions(index, query);
+			const { total, suggestions } = searchSuggestions(index, query, suggestionLimit);
 			const fragment = document.createDocumentFragment();
 			active = -1;
-			options = matches.slice(0, suggestionLimit).map(({ entry, passage }, position) => {
+			options = suggestions.map(({ entry, passage }, position) => {
 				const row = document.createElement('li');
 				row.setAttribute('role', 'presentation');
 				const link = document.createElement('a');
@@ -121,11 +124,11 @@ class SiteSearch extends HTMLElement {
 			const emptyMessage = contentState === 'loading' ? '正在搜索正文…'
 				: contentState === 'failed' ? '未匹配到文章信息，正文搜索暂不可用。' : '没有找到相关内容';
 			empty.textContent = emptyMessage;
-			empty.hidden = matches.length > 0;
+			empty.hidden = total > 0;
 			panel.hidden = false;
 			input.setAttribute('aria-expanded', 'true');
-			const limit = matches.length > suggestionLimit ? `，显示前 ${suggestionLimit} 条` : '';
-			status.textContent = matches.length ? `找到 ${matches.length} 条结果${limit}。` : emptyMessage;
+			const limit = total > options.length ? `，显示前 ${options.length} 条` : '';
+			status.textContent = total ? `找到 ${total} 条结果${limit}。` : emptyMessage;
 			lastQuery = query;
 		};
 
@@ -164,7 +167,7 @@ class SiteSearch extends HTMLElement {
 		input.addEventListener('compositionstart', () => { composing = true; close(); }, { signal });
 		input.addEventListener('compositionend', () => { composing = false; render(); }, { signal });
 		input.addEventListener('keydown', event => {
-			if (composing || event.isComposing || event.keyCode === 229) return;
+			if (isImeKey(event)) return;
 			if (event.key === 'Tab') { close(); return; }
 			if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 			if (event.key === 'Escape' && !panel.hidden) {
@@ -204,7 +207,7 @@ class SiteSearch extends HTMLElement {
 		}, { signal });
 		document.addEventListener('keydown', event => {
 			if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k'
-				|| event.defaultPrevented || composing || event.isComposing || document.querySelector('dialog[open]')) return;
+				|| event.defaultPrevented || isImeKey(event) || document.querySelector('dialog[open]')) return;
 			event.preventDefault();
 			input.focus({ preventScroll: true });
 			input.select();

@@ -11,7 +11,6 @@ const packages = [
   ['react', 'LICENSE'],
   ['react-dom', 'LICENSE'],
   ['scheduler', 'LICENSE'],
-  ['three', 'LICENSE'],
   ['vite', 'LICENSE.md'],
   ['rolldown', 'LICENSE', 'THIRD-PARTY-LICENSE'],
 ];

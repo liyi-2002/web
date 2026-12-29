@@ -15,7 +15,7 @@ const photo = {
 	id: 'photography/photo', section: 'photography', title: '山野', tags: ['风光'],
 	description: '采样后的风景', href: '/images/photo.webp',
 };
-const run = (query, entries = [article, photo]) => searchSuggestions(buildSearchIndex(entries), query);
+const run = (query, entries = [article, photo]) => searchSuggestions(buildSearchIndex(entries), query).suggestions;
 
 test('titles, catalogue aliases and tags return the article and accept technical spellings', () => {
 	for (const query of ['RNAseq', 'ＲＮＡ‑ＳＥＱ', 'rna seq 流程', '转录组速查', '生信组学']) {
@@ -58,4 +58,22 @@ test('each article gets one suggestion, with direct title hits before section hi
 	assert.deepEqual(results.map(({ entry }) => entry.id), [other.id, article.id]);
 	assert.equal(results[0].passage, undefined);
 	assert.deepEqual(run('　   '), []);
+});
+
+test('only visible results need excerpts, while the count includes every match', () => {
+	const reads = new Set();
+	const entries = Array.from({ length: 8 }, (_, i) => ({
+		...article, id: `notes/${i}`, date: `2026-01-0${i + 1}`,
+		passages: [{
+			heading: '远方', anchor: '远方',
+			get text() { reads.add(i); return '桥头的柳树。'; },
+		}],
+	}));
+	const index = buildSearchIndex([...entries, photo]);
+	reads.clear();
+	const { total, suggestions } = searchSuggestions(index, '柳树', 6);
+	assert.equal(total, 8);
+	assert.deepEqual(suggestions.map(({ entry }) => entry.id), entries.slice(2).reverse().map(entry => entry.id));
+	assert.ok(suggestions.every(({ passage }) => passage.snippet === '桥头的柳树。'));
+	assert.deepEqual(reads, new Set([2, 3, 4, 5, 6, 7]));
 });

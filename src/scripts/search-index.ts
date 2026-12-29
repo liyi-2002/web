@@ -77,11 +77,7 @@ function bestMatch(item: IndexedEntry, phrase: string, terms: string[]): Match |
 	return best;
 }
 
-function snippet(passage: IndexedPassage, phrase: string, terms: string[]) {
-	if (!terms.length) return passage.source.heading;
-	const content = passage.source.text.replace(/\s+/g, ' ').trim();
-	const fullMatch = passage.text.indexOf(phrase);
-	const hit = fullMatch >= 0 ? fullMatch : Math.min(...terms.map(term => passage.text.indexOf(term)));
+function originalOffset(content: string, hit: number) {
 	// Locate the hit in the original spelling. Normalization can change offsets,
 	// for example when the text before a match contains hyphens or ligatures.
 	let low = 0;
@@ -91,27 +87,38 @@ function snippet(passage: IndexedPassage, phrase: string, terms: string[]) {
 		if (normalizeSearch(content.slice(0, middle)).length < hit) low = middle + 1;
 		else high = middle;
 	}
-	const start = Math.max(0, low - 8);
+	return low;
+}
+
+function snippet(passage: IndexedPassage, phrase: string, terms: string[]) {
+	if (!terms.length) return passage.source.heading;
+	const content = passage.source.text.replace(/\s+/g, ' ').trim();
+	const fullMatch = passage.text.indexOf(phrase);
+	const hit = fullMatch >= 0 ? fullMatch : Math.min(...terms.map(term => passage.text.indexOf(term)));
+	const offset = content === passage.text ? hit : originalOffset(content, hit);
+	const start = Math.max(0, offset - 8);
 	const end = start + 90;
 	// Keep UTF-16 surrogate pairs intact at the display boundaries.
 	const excerpt = content.slice(start, end).replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g, '').trim();
 	return (start ? '…' : '') + excerpt + (end < content.length ? '…' : '');
 }
 
-export function searchSuggestions(index: SearchIndex, query: string): SearchSuggestion[] {
+export function searchSuggestions(index: SearchIndex, query: string, limit = index.length) {
 	const phrase = normalizeSearch(query);
-	if (!phrase) return [];
+	if (!phrase) return { total: 0, suggestions: [] };
 	const terms = [...new Set(phrase.split(' '))];
 	const matches: { item: IndexedEntry; match: Match }[] = [];
 	for (const item of index) {
 		const match = bestMatch(item, phrase, terms);
 		if (match) matches.push({ item, match });
 	}
-	return matches.sort((a, b) => b.match.score - a.match.score || b.item.date - a.item.date
-		|| a.item.entry.id.localeCompare(b.item.entry.id)).map(({ item, match }) => {
+	matches.sort((a, b) => b.match.score - a.match.score || b.item.date - a.item.date
+		|| a.item.entry.id.localeCompare(b.item.entry.id));
+	const suggestions = matches.slice(0, limit).map(({ item, match }): SearchSuggestion => {
 		const { entry } = item;
 		if (!match.passage) return { entry };
 		const { heading, anchor } = match.passage.source;
 		return { entry, passage: { heading, anchor, snippet: snippet(match.passage, phrase, match.bodyTerms ?? []) } };
 	});
+	return { total: matches.length, suggestions };
 }

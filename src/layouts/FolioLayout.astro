@@ -35,12 +35,12 @@ const photos = entries.flatMap(entry => entry.photo ? [{
 			<nav aria-label="主导航" class="folio-nav">
 				<ul>
 					{sections.map(({ key, label, href }) => (
-						<li><a href={href} aria-current={key === current ? 'page' : undefined} data-folio-link>{label}</a></li>
+						<li><a href={href} aria-current={key === current ? 'page' : undefined} data-folio-link={key}>{label}</a></li>
 					))}
 				</ul>
 			</nav>
 			<div class="folio-details">
-				<section class="folio-education" id="profile" aria-labelledby="education-heading" lang="en">
+				<section class="folio-education" id="profile" tabindex="-1" aria-labelledby="education-heading" lang="en">
 					<h2 id="education-heading">Education</h2>
 					<ul>
 						{education.map(({ school, degree, dates }) => (
@@ -60,7 +60,7 @@ const photos = entries.flatMap(entry => entry.photo ? [{
 			</div>
 		</aside>
 
-		<div class="chapter-stack" data-content-tray>
+		<div class="chapter-stack" id="chapters" tabindex="-1" data-content-tray>
 			{sections.map(({ key, label, href, title: pageTitle, description: pageDescription }) => (
 				<section
 					class="chapter-page"

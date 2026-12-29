@@ -1,48 +1,74 @@
 ---
-import { HOME_BACKDROP } from '../consts';
+import { HOME_BACKDROP, backdropFor, type SectionKey } from '../consts';
 
-interface Props { isHome: boolean }
-const { isHome } = Astro.props;
+interface Props { chapter: SectionKey }
+const current = backdropFor(Astro.props.chapter);
+const photos = [
+	{ key: 'home', ...HOME_BACKDROP },
+	{ key: 'coast', desktop: '/landscape/coastal-arch.webp', mobile: '/landscape/coastal-arch-mobile.webp' },
+	{ key: 'photography', desktop: '/landscape/wooden-floor-slr.webp', mobile: '/landscape/wooden-floor-slr-mobile.webp' },
+];
 ---
 
-<div class="landscape-background" aria-hidden="true">
-	<picture class="backdrop-poster">
-		<source media="(max-width: 720px)" srcset={HOME_BACKDROP.mobile} />
-		<img src={HOME_BACKDROP.desktop} alt="" width={HOME_BACKDROP.width} height={HOME_BACKDROP.height} fetchpriority={isHome ? 'high' : 'low'} decoding="async" />
-	</picture>
-	<canvas class="backdrop-canvas" data-scene="static" aria-hidden="true"></canvas>
-	<div class="backdrop-shade"></div>
+<div class="landscape-background" data-backdrop={current} aria-hidden="true">
+	{photos.map(({ key, desktop, mobile }) => {
+		// Inactive sources stay inert until the visitor approaches their chapter.
+		const active = key === current;
+		const Sources = active ? 'picture' : 'template';
+		return (
+			<div data-layer={key}>
+				<Sources>
+					<source media={key === 'home' ? '(max-width: 720px)' : '(max-aspect-ratio: 3/4)'} srcset={mobile} />
+					<img src={desktop} alt="" fetchpriority={active ? 'high' : 'auto'} decoding="async" />
+				</Sources>
+			</div>
+		);
+	})}
 </div>
 
-<script>
-	import '../scripts/photographic-backdrop';
-</script>
-
-<style is:global>
+<style>
 	.landscape-background {
 		position: fixed;
 		inset: 0;
-		z-index: -2;
+		z-index: -1;
 		overflow: hidden;
 		pointer-events: none;
 		background: #3b302e;
 	}
-	.backdrop-poster, .backdrop-canvas, .backdrop-shade {
+	[data-layer], img, [data-layer]::after {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 	}
-	.backdrop-poster img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.035); }
-	.backdrop-canvas { display: block; opacity: 0; transition: opacity 1.4s ease; }
-	.backdrop-canvas[data-scene="ready"] { opacity: 1; }
-	.backdrop-canvas[data-scene="static"] { transition: none; }
-	.backdrop-shade {
+	img { object-fit: cover; }
+	[data-layer]::after { content: ''; }
+	[data-layer="home"] img { scale: 1.035; }
+	[data-layer="home"]::after {
 		background:
 			linear-gradient(90deg, #201b174d, transparent 42%),
 			linear-gradient(0deg, #14121c38, transparent 30%);
 	}
 	@media (max-width: 720px) {
-		.backdrop-shade { background: linear-gradient(#251f193d, transparent 28%, transparent 65%, #16131e59); }
+		[data-layer="home"]::after { background: linear-gradient(#251f193d, transparent 28%, transparent 65%, #16131e59); }
+	}
+	[data-layer="coast"] { background: #423e37; }
+	[data-layer="coast"] img { object-position: center 60%; }
+	[data-layer="coast"]::after {
+		background:
+			linear-gradient(90deg, #211e1cc9, #211e1cb5 20%, #211e1c6b 45%, #211e1c85),
+			linear-gradient(180deg, #211d1a70, transparent 36%, transparent 67%, #201b1985);
+	}
+	[data-layer="photography"] { background: #211f1d; }
+	[data-layer="photography"]::after { background: linear-gradient(0deg, #1b1410ab, transparent 35%); }
+
+	[data-layer]:not([data-layer="home"]) {
+		opacity: 0;
+		transition: opacity 680ms cubic-bezier(.38,.04,.22,1);
+	}
+	[data-backdrop]:not([data-backdrop="home"]) [data-layer="coast"]:has(picture),
+	[data-backdrop="photography"] [data-layer="photography"] { opacity: 1; }
+	@media (prefers-reduced-motion: reduce) {
+		[data-layer] { transition-duration: 200ms !important; }
 	}
 </style>

@@ -55,4 +55,15 @@ test('unpublishing removes pages, search results and draft-only assets on a cach
 	for (const slug of ['bioinformatics-file-formats', 'chip-seq', 'evo-2', 'rna-seq']) {
 		assert.match(await read('sharing/' + slug + '/index.html'), /url=\/sharing\//i);
 	}
+	await t.test('each entry point exposes only its current responsive backdrop before interaction', async () => {
+		for (const [route, name] of Object.entries({
+			'': 'sunlit-cat', 'sharing/': 'coastal-arch', 'notes/': 'coastal-arch', 'photography/': 'wooden-floor-slr',
+		})) {
+			const html = await read(route + 'index.html');
+			const initial = html.replace(/<template\b[^>]*>.*?<\/template>/gs, '');
+			const sources = [...initial.matchAll(/<(?:source|img)\b[^>]*?\s(?:srcset|src)="\/landscape\/([^"]+)"/g)];
+			assert.deepEqual(sources.map(match => match[1]), [name + '-mobile.webp', name + '.webp'], route);
+			assert.ok(initial.includes('href="#' + (route ? 'chapters' : 'profile') + '"'));
+		}
+	});
 });

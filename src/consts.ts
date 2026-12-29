@@ -30,3 +30,11 @@ export const SITE_SECTIONS = [
 
 export type SectionKey = (typeof SITE_SECTIONS)[number]['key'];
 export type ContentSection = Exclude<SectionKey, 'home'>;
+
+export function backdropFor(chapter: string) {
+	return chapter === 'home' || chapter === 'photography' ? chapter : 'coast';
+}
+
+export function contentAnchor(chapter: string) {
+	return chapter === 'home' ? '#profile' : '#chapters';
+}

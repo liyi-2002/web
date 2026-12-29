@@ -27,7 +27,8 @@ export function enableContentFolders(tray: HTMLElement) {
 	const bend = createGalleryBend(root.querySelector<SVGFilterElement>('[data-turn-template]')!, cards, () => visible);
 	// Lay out the first view at its starting angle before the chapter fades in.
 	let phase = count > 1 && !reduced.matches ? .8 : 0;
-	let target = 0, velocity = 0, current = -1;
+	let target = 0, velocity = 0;
+	let current: HTMLElement | undefined;
 	let width = 0, perspective = 0, spacing = 0, dragDistance = 1;
 	let frame = 0, lastFrame = 0, snapTimer = 0, ignoreClickUntil = 0;
 	let paused = false, firstVisit = true;
@@ -40,7 +41,7 @@ export function enableContentFolders(tray: HTMLElement) {
 
 	function paint() {
 		if (!width) return;
-		const nearest = indexAt(phase);
+		const nearest = cards[indexAt(phase)];
 		const shown = new Map<number, number>();
 		const radius = Math.ceil(1.26 / spacing);
 		for (let slot = Math.floor(phase) - radius; slot <= Math.ceil(phase) + radius; slot++) {
@@ -61,16 +62,24 @@ export function enableContentFolders(tray: HTMLElement) {
 			card.style.zIndex = String(Math.round((1 - distance) * 1000));
 			const edge = clamp((1.26 - Math.abs(angle)) / .16, 0, 1);
 			card.style.opacity = String(edge * edge * (3 - 2 * edge));
-			card.tabIndex = index === nearest ? 0 : -1;
+		}
+		if (current !== nearest) {
+			if (current) {
+				current.tabIndex = -1;
+				current.removeAttribute('aria-current');
+			}
+			current = nearest;
+			current.tabIndex = 0;
+			current.setAttribute('aria-current', 'true');
+			caption.textContent = [current.getAttribute('aria-label'), current.dataset.meta].join(' · ');
+			// Move keyboard focus before an outgoing print can be hidden.
+			const focused = document.activeElement;
+			if (focused?.hasAttribute('data-gallery-card') && viewport.contains(focused) && available()) {
+				current.focus({ preventScroll: true });
+			}
 		}
 		for (const index of visible.keys()) if (!shown.has(index)) cards[index].hidden = true;
 		visible = shown;
-		if (current !== nearest) {
-			if (current >= 0) cards[current].removeAttribute('aria-current');
-			current = nearest;
-			cards[current].setAttribute('aria-current', 'true');
-			caption.textContent = [cards[current].getAttribute('aria-label'), cards[current].dataset.meta].join(' · ');
-		}
 		previous.disabled = count < 2 || (!loops && target <= 0);
 		next.disabled = count < 2 || (!loops && target >= count - 1);
 	}
@@ -146,7 +155,7 @@ export function enableContentFolders(tray: HTMLElement) {
 		firstVisit = false;
 	}
 
-	cards.forEach(card => { card.hidden = true; });
+	cards.forEach(card => { card.hidden = true; card.tabIndex = -1; });
 	root.dataset.ready = '';
 	previous.addEventListener('click', () => step(-1), { signal });
 	next.addEventListener('click', () => step(1), { signal });
@@ -220,8 +229,8 @@ export function enableContentFolders(tray: HTMLElement) {
 	}, { capture: true, signal });
 	viewport.addEventListener('keydown', event => {
 		if (!available() || event.altKey || event.metaKey || event.ctrlKey || count < 2) return;
-		if (event.key === 'Enter' && event.target === viewport && cards[current]) {
-			event.preventDefault(); cards[current].click(); return;
+		if (event.key === 'Enter' && event.target === viewport && current) {
+			event.preventDefault(); current.click(); return;
 		}
 		if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
 		event.preventDefault();

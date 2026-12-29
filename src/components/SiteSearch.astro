@@ -4,9 +4,11 @@ import type { SearchEntry } from '../scripts/search-index';
 interface Props { entries: SearchEntry[] }
 const { entries } = Astro.props;
 const index = JSON.stringify(entries).replace(/</g, '\\u003c');
+const hasArticles = entries.some(({ section, href }) => section !== 'photography' && href.startsWith('/'));
 ---
 
-<site-search class="site-search" role="search" aria-label="全站搜索" data-search-content={`${import.meta.env.BASE_URL}search-content.json`}>
+<site-search class="site-search" role="search" aria-label="全站搜索"
+	data-search-content={hasArticles ? `${import.meta.env.BASE_URL}search-content.json` : undefined}>
 	<label class="site-search__field">
 		<span class="sr-only">搜索全站内容</span>
 		<input data-search-input type="search" role="combobox" placeholder="Search"
@@ -130,6 +132,7 @@ const index = JSON.stringify(entries).replace(/</g, '\\u003c');
 		}
 		.site-search:has(.site-search__panel:not([hidden])) {
 			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: var(--header-height) auto;
 			align-items: center;
 		}

@@ -18,13 +18,11 @@
 	min-height: 0;
 	overflow: clip;
 }
-.folio-site::before, .folio-chapters::after {
+.folio-site:not(.folio-chapters)::before {
 	content: '';
 	position: fixed;
 	z-index: -1;
 	inset: 0;
-}
-.folio-site:not(.folio-chapters)::before {
 	background:
 		linear-gradient(105deg, #f4f6f2de, #edf1efc4 52%, #f3f4efaa),
 		radial-gradient(ellipse at 80% 15%, #ffffff, #e4e9e3 75%),
@@ -36,8 +34,6 @@
 	overscroll-behavior: contain;
 }
 .folio-site.folio-chapters {
-	--chapter-background: #423e37;
-	--chapter-photo: url('/landscape/coastal-arch.webp');
 	--header-height: clamp(3.5rem, 8svh, 5.5rem);
 	--folio-footer-height: 2.75rem;
 	--background: #131923;
@@ -51,32 +47,8 @@
 	grid-template-rows: var(--header-height) minmax(0, 1fr) var(--folio-footer-height);
 }
 .folio-chapters > main { min-width: 0; }
-.folio-chapters::before,
-.folio-chapters::after {
-	pointer-events: none;
-	opacity: 0;
-	transition: opacity 680ms cubic-bezier(.38,.04,.22,1);
-}
-.folio-chapters::before {
-	background:
-		linear-gradient(90deg, #211e1cc9, #211e1cb5 20%, #211e1c6b 45%, #211e1c85),
-		linear-gradient(180deg, #211d1a70, transparent 36%, transparent 67%, #201b1985),
-		var(--chapter-photo) center 60% / cover no-repeat var(--chapter-background);
-}
-.folio-chapters::after {
-	--gallery-photo: url('/landscape/wooden-floor-slr.webp');
-	background:
-		linear-gradient(0deg, #1b1410ab, transparent 35%),
-		var(--gallery-photo) center / cover no-repeat #211f1d;
-}
-@media (max-aspect-ratio: 3/4) {
-	.folio-site.folio-chapters {
-		--chapter-photo: url('/landscape/coastal-arch-mobile.webp');
-	}
-	.folio-chapters::after { --gallery-photo: url('/landscape/wooden-floor-slr-mobile.webp'); }
-}
 .folio-chapters:not([data-chapter="home"]) {
-	--background: var(--chapter-background);
+	--background: #423e37;
 	--ink: #f5ebdf;
 	--muted-ink: #e2d1bf;
 	--accent: #f1d6b3;
@@ -84,11 +56,6 @@
 }
 .folio-chapters[data-chapter="photography"] {
 	--background: #211f1d;
-}
-.folio-chapters:not([data-chapter="home"])::before,
-.folio-chapters[data-chapter="photography"]::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-	.folio-chapters::before, .folio-chapters::after { transition-duration: 200ms !important; }
 }
 .folio-index, .folio-details, .folio-education :is(h2, p, li > span), .folio-contact a,
 .folio-site.folio-chapters > footer {

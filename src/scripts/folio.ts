@@ -1,4 +1,6 @@
+import { contentAnchor } from '../consts';
 import { enableContentFolders } from './content-folder';
+import { mountBackdrop } from './photographic-backdrop';
 
 type Destination = { page: HTMLElement; url: URL };
 
@@ -6,6 +8,7 @@ function mountChapters(stage: HTMLElement) {
 	const tray = stage.querySelector<HTMLElement>('[data-content-tray]')!;
 	const pages = Array.from(tray.querySelectorAll<HTMLElement>('[data-page]'));
 	const nav = Array.from(stage.querySelectorAll<HTMLAnchorElement>('.folio-nav a[data-folio-link]'));
+	const skip = document.querySelector<HTMLAnchorElement>('.skip-link')!;
 	const status = stage.querySelector<HTMLElement>('[data-folio-status]');
 	const gallery = enableContentFolders(tray);
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,10 +29,11 @@ function mountChapters(stage: HTMLElement) {
 		const key = page.dataset.page!;
 		if (document.body.dataset.chapter !== key) {
 			document.body.dataset.chapter = key;
+			skip.setAttribute('href', contentAnchor(key));
 			document.dispatchEvent(new Event('folio:chapterchange'));
 		}
 		for (const link of nav) {
-			if (link.getAttribute('href') === page.dataset.href) link.setAttribute('aria-current', 'page');
+			if (link.dataset.folioLink === key) link.setAttribute('aria-current', 'page');
 			else link.removeAttribute('aria-current');
 		}
 		document.title = page.dataset.title!;
@@ -146,6 +150,7 @@ function mountChapters(stage: HTMLElement) {
 
 	const events = new AbortController();
 	const { signal } = events;
+	mountBackdrop(nav, signal);
 	document.addEventListener('click', event => {
 		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 		const element = event.target instanceof Element ? event.target : null;

@@ -45,7 +45,7 @@
   perspective: var(--gallery-perspective, 650px);
   touch-action: pan-y pinch-zoom;
 }
-.content-folder[data-ready] .gallery-viewport[tabindex] { cursor: grab; }
+.content-folder[data-ready] .gallery-viewport[tabindex]:not([data-dragging]) { cursor: grab; }
 .content-folder[data-ready] .gallery-print {
   position: absolute;
   top: 50%;
