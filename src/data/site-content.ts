@@ -1,8 +1,8 @@
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import type { ContentSection } from '../consts';
 
-export type ContentSection = 'sharing' | 'notes' | 'photography';
 export type SiteEntry = {
 	id: string;
 	section: ContentSection;

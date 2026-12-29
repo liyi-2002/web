@@ -5,16 +5,17 @@ import {
 import { HOME_BACKDROP } from '../consts';
 
 /** Apply pointer parallax to the background photograph. */
-export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => void {
+export function mountPhotographicLandscape(canvas: HTMLCanvasElement) {
 	let renderer: WebGLRenderer;
 	try {
 		renderer = new WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: 'low-power' });
 	} catch {
 		canvas.dataset.scene = 'fallback';
-		return () => {};
+		return;
 	}
 	const mobile = window.matchMedia('(max-width: 720px)');
-	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const events = new AbortController();
+	const { signal } = events;
 	const scene = new Scene();
 	const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
 	camera.position.z = 1;
@@ -116,11 +117,8 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 			frame = requestAnimationFrame(render);
 		}
 	}
-	function move(event: PointerEvent) {
-		if (event.pointerType === 'touch') return;
-		const strength = reducedMotion.matches ? .35 : 1;
-		target.set((event.clientX / window.innerWidth * 2 - 1) * strength,
-			(1 - event.clientY / window.innerHeight * 2) * strength);
+	function move(x: number, y: number) {
+		target.set(x / window.innerWidth * 2 - 1, 1 - y / window.innerHeight * 2);
 		resume();
 	}
 	function center() { target.set(0, 0); resume(); }
@@ -141,29 +139,19 @@ export function mountPhotographicLandscape(canvas: HTMLCanvasElement): () => voi
 		if (disposed) return;
 		disposed = true;
 		cancelAnimationFrame(frame);
-		mobile.removeEventListener('change', changePhoto);
-		window.removeEventListener('resize', resize);
-		window.removeEventListener('pointermove', move);
-		window.removeEventListener('blur', center);
-		window.removeEventListener('pageshow', resume);
-		document.removeEventListener('pointerleave', center);
-		document.removeEventListener('visibilitychange', visibility);
-		document.removeEventListener('folio:chapterchange', visibility);
-		canvas.removeEventListener('webglcontextlost', lost);
-		canvas.removeEventListener('webglcontextrestored', restored);
+		events.abort();
 		geometry.dispose(); material.dispose(); photo.dispose(); renderer.dispose();
 		canvas.dataset.scene = 'disposed';
 	}
-	mobile.addEventListener('change', changePhoto);
-	window.addEventListener('resize', resize, { passive: true });
-	window.addEventListener('pointermove', move, { passive: true });
-	window.addEventListener('blur', center);
-	window.addEventListener('pageshow', resume);
-	document.addEventListener('pointerleave', center);
-	document.addEventListener('visibilitychange', visibility);
-	document.addEventListener('folio:chapterchange', visibility);
-	canvas.addEventListener('webglcontextlost', lost);
-	canvas.addEventListener('webglcontextrestored', restored);
+	mobile.addEventListener('change', changePhoto, { signal });
+	window.addEventListener('resize', resize, { passive: true, signal });
+	window.addEventListener('blur', center, { signal });
+	window.addEventListener('pageshow', resume, { signal });
+	document.addEventListener('pointerleave', center, { signal });
+	document.addEventListener('visibilitychange', visibility, { signal });
+	document.addEventListener('folio:chapterchange', visibility, { signal });
+	canvas.addEventListener('webglcontextlost', lost, { signal });
+	canvas.addEventListener('webglcontextrestored', restored, { signal });
 	resize();
-	return dispose;
+	return { move, dispose };
 }

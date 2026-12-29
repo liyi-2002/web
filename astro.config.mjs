@@ -18,6 +18,11 @@ export default defineConfig({
 		'/about': '/photography/',
 		'/content': '/sharing/',
 		'/content/[...slug]': '/notes/[...slug]',
+		// Keep old bookmarks and RSS links usable after these posts were retired.
+		'/sharing/bioinformatics-file-formats': '/sharing/',
+		'/sharing/chip-seq': '/sharing/',
+		'/sharing/evo-2': '/sharing/',
+		'/sharing/rna-seq': '/sharing/',
 	},
 	integrations: [react(), mdx(), sitemap()],
 });

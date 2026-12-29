@@ -6,7 +6,11 @@ import NotesJournal from '../components/NotesJournal.astro';
 import SiteSearch from '../components/SiteSearch.astro';
 import PhotoLightbox from '../components/PhotoLightbox.astro';
 import { getSiteContent } from '../data/site-content';
-import { SITE_SECTIONS as sections, SITE_TITLE } from '../consts';
+import { SITE_SECTIONS as sections, SITE_TITLE, type SectionKey } from '../consts';
+
+interface Props { current: SectionKey }
+const { current } = Astro.props;
+const { title, description } = sections.find(section => section.key === current)!;
 const education = [
 	{ school: 'Zhejiang University', degree: 'M.S. in Agronomy & Seed Industry', dates: '2025–2028' },
 	{ school: 'Northeast Agricultural University', degree: 'B.S. in Smart Agriculture', dates: '2021–2025' },
@@ -21,15 +25,9 @@ const photos = entries.flatMap(entry => entry.photo ? [{
 	description: entry.description, date: entry.date.toISOString(),
 	camera: entry.photo.camera, location: entry.photo.location,
 }] : []);
-interface Props {
-	title: string;
-	description: string;
-	current: (typeof sections)[number]['key'];
-}
-const { title, description, current } = Astro.props;
 ---
 
-<SiteLayout title={title} description={description} folio chapter={current}>
+<SiteLayout title={title} description={description} chapter={current}>
 	<SiteSearch slot="tools" entries={searchEntries} />
 	<div class="folio-stage" data-folio>
 		<aside class="folio-index" aria-label="个人信息与目录">
@@ -68,7 +66,6 @@ const { title, description, current } = Astro.props;
 					class="chapter-page"
 					data-page={key}
 					data-href={href}
-					data-label={label}
 					data-title={pageTitle}
 					data-description={pageDescription}
 					hidden={key !== current}

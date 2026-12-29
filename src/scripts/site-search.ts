@@ -1,4 +1,9 @@
-import { buildSearchIndex, searchSuggestions, searchSectionLabels, type SearchEntry, type SearchPassage } from './search-index';
+import { SITE_SECTIONS } from '../consts';
+import { buildSearchIndex, searchSuggestions, type SearchEntry, type SearchPassage } from './search-index';
+
+const sectionLabels = new Map<string, string>(SITE_SECTIONS
+	.filter(section => section.key !== 'home')
+	.map(({ key, label }) => [key, label]));
 
 function isPassage(value: unknown): value is SearchPassage {
 	if (!value || typeof value !== 'object') return false;
@@ -14,7 +19,7 @@ function isSearchEntry(value: unknown): value is SearchEntry {
 		&& (entry.catalogTitle === undefined || typeof entry.catalogTitle === 'string')
 		&& (entry.passages === undefined || Array.isArray(entry.passages) && entry.passages.every(isPassage))
 		&& (entry.date === undefined || typeof entry.date === 'string')
-		&& (entry.section === 'sharing' || entry.section === 'notes' || entry.section === 'photography')
+		&& typeof entry.section === 'string' && sectionLabels.has(entry.section)
 		&& Array.isArray(entry.tags) && entry.tags.every(tag => typeof tag === 'string');
 }
 
@@ -53,12 +58,23 @@ class SiteSearch extends HTMLElement {
 		let lastQuery = '';
 		let composing = false;
 
+		const setActive = (position: number) => {
+			if (active >= 0) options[active].setAttribute('aria-selected', 'false');
+			active = position;
+			const option = options[active];
+			if (!option) {
+				input.removeAttribute('aria-activedescendant');
+				return;
+			}
+			option.setAttribute('aria-selected', 'true');
+			input.setAttribute('aria-activedescendant', option.id);
+			option.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		};
+
 		const close = () => {
 			panel.hidden = true;
 			input.setAttribute('aria-expanded', 'false');
-			input.removeAttribute('aria-activedescendant');
-			if (active >= 0) options[active].setAttribute('aria-selected', 'false');
-			active = -1;
+			setActive(-1);
 			lastQuery = '';
 			status.textContent = '';
 		};
@@ -72,7 +88,6 @@ class SiteSearch extends HTMLElement {
 			const matches = searchSuggestions(index, query);
 			const fragment = document.createDocumentFragment();
 			active = -1;
-			input.removeAttribute('aria-activedescendant');
 			options = matches.slice(0, suggestionLimit).map(({ entry, passage }, position) => {
 				const row = document.createElement('li');
 				row.setAttribute('role', 'presentation');
@@ -86,34 +101,31 @@ class SiteSearch extends HTMLElement {
 				link.setAttribute('role', 'option');
 				link.setAttribute('aria-selected', 'false');
 				link.textContent = entry.title;
-				const section = searchSectionLabels[entry.section];
-				link.setAttribute('aria-label', `${entry.title}，${section}`);
+				const section = sectionLabels.get(entry.section);
+				const context = passage ? `，${passage.heading || '正文'}` : '';
+				link.setAttribute('aria-label', `${entry.title}，${section}${context}`);
 				if (passage) {
 					link.hash = encodeURIComponent(passage.anchor || 'article-body-start');
 					const snippet = document.createElement('span');
 					snippet.className = 'search-result__snippet';
 					snippet.textContent = passage.snippet || passage.heading;
 					link.append(snippet);
-					link.setAttribute('aria-label', `${entry.title}，${section}，${passage.heading || '正文'}`);
 				}
 				row.append(link);
 				fragment.append(row);
 				return link;
 			});
 			results.replaceChildren(fragment);
-			if (selected) active = options.findIndex(option => option.dataset.searchResult === selected.dataset.searchResult);
-			if (active >= 0) {
-				options[active].setAttribute('aria-selected', 'true');
-				input.setAttribute('aria-activedescendant', options[active].id);
-				options[active].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-			} else panel.scrollTop = 0;
+			setActive(selected ? options.findIndex(option => option.dataset.searchResult === selected.dataset.searchResult) : -1);
+			if (active < 0) panel.scrollTop = 0;
 			const emptyMessage = contentState === 'loading' ? '正在搜索正文…'
 				: contentState === 'failed' ? '未匹配到文章信息，正文搜索暂不可用。' : '没有找到相关内容';
 			empty.textContent = emptyMessage;
 			empty.hidden = matches.length > 0;
 			panel.hidden = false;
 			input.setAttribute('aria-expanded', 'true');
-			status.textContent = matches.length ? `找到 ${matches.length} 条结果${matches.length > suggestionLimit ? '，显示前 6 条' : ''}。` : emptyMessage;
+			const limit = matches.length > suggestionLimit ? `，显示前 ${suggestionLimit} 条` : '';
+			status.textContent = matches.length ? `找到 ${matches.length} 条结果${limit}。` : emptyMessage;
 			lastQuery = query;
 		};
 
@@ -162,13 +174,8 @@ class SiteSearch extends HTMLElement {
 				render();
 				if (panel.hidden || !options.length) return;
 				event.preventDefault();
-				if (active >= 0) options[active].setAttribute('aria-selected', 'false');
-				if (event.key === 'ArrowDown') active = (active + 1) % options.length;
-				else active = active <= 0 ? options.length - 1 : active - 1;
-				const option = options[active];
-				option.setAttribute('aria-selected', 'true');
-				input.setAttribute('aria-activedescendant', option.id);
-				option.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				if (event.key === 'ArrowDown') setActive((active + 1) % options.length);
+				else setActive(active <= 0 ? options.length - 1 : active - 1);
 			} else if (event.key === 'Enter' && !panel.hidden && options.length) {
 				event.preventDefault();
 				options[Math.max(0, active)].click();

@@ -10,13 +10,15 @@ const modulo = (value: number, count: number) => ((value % count) + count) % cou
 
 export function enableContentFolders(tray: HTMLElement) {
 	const root = tray.querySelector<HTMLElement>('[data-content-folder]')!;
-	const viewport = root.querySelector<HTMLElement>('[data-gallery-viewport]')!;
 	const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-gallery-card]'));
+	const count = cards.length;
+	if (!count) return;
+
+	const viewport = root.querySelector<HTMLElement>('[data-gallery-viewport]')!;
 	const previous = root.querySelector<HTMLButtonElement>('[data-gallery-prev]')!;
 	const next = root.querySelector<HTMLButtonElement>('[data-gallery-next]')!;
 	const caption = root.querySelector<HTMLElement>('[data-gallery-caption]')!;
 	const panel = root.closest<HTMLElement>('[data-page]')!;
-	const count = cards.length;
 	const loops = count >= 3;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 	const controller = new AbortController();
@@ -37,7 +39,7 @@ export function enableContentFolders(tray: HTMLElement) {
 	const indexAt = (value: number) => loops ? modulo(Math.round(value), count) : Math.round(bound(value));
 
 	function paint() {
-		if (!width || !count) return;
+		if (!width) return;
 		const nearest = indexAt(phase);
 		const shown = new Map<number, number>();
 		const radius = Math.ceil(1.26 / spacing);
@@ -56,11 +58,10 @@ export function enableContentFolders(tray: HTMLElement) {
 			card.style.setProperty('--gallery-x', (screenX * distance).toFixed(2) + 'px');
 			card.style.setProperty('--gallery-z', ((1 - distance) * perspective).toFixed(2) + 'px');
 			card.style.setProperty('--gallery-yaw', (yaw * 180 / Math.PI).toFixed(2) + 'deg');
-			if (card.hasAttribute('data-blank')) card.style.setProperty('--glint-shift', (angle * 28).toFixed(1) + '%');
 			card.style.zIndex = String(Math.round((1 - distance) * 1000));
 			const edge = clamp((1.26 - Math.abs(angle)) / .16, 0, 1);
 			card.style.opacity = String(edge * edge * (3 - 2 * edge));
-			card.tabIndex = index === nearest && card.hasAttribute('href') ? 0 : -1;
+			card.tabIndex = index === nearest ? 0 : -1;
 		}
 		for (const index of visible.keys()) if (!shown.has(index)) cards[index].hidden = true;
 		visible = shown;
@@ -68,7 +69,7 @@ export function enableContentFolders(tray: HTMLElement) {
 			if (current >= 0) cards[current].removeAttribute('aria-current');
 			current = nearest;
 			cards[current].setAttribute('aria-current', 'true');
-			caption.textContent = [cards[current].dataset.title, cards[current].dataset.meta].filter(Boolean).join(' · ');
+			caption.textContent = [cards[current].getAttribute('aria-label'), cards[current].dataset.meta].join(' · ');
 		}
 		previous.disabled = count < 2 || (!loops && target <= 0);
 		next.disabled = count < 2 || (!loops && target >= count - 1);
@@ -76,12 +77,15 @@ export function enableContentFolders(tray: HTMLElement) {
 	function measure() {
 		width = viewport.clientWidth;
 		if (!width) return;
-		const compact = width < 520;
+		const height = viewport.clientHeight;
+		const short = window.innerHeight <= 540;
+		const compact = width < 520 || short;
 		spacing = Math.max(compact ? .63 : .36, loops ? 2.54 / count : 0);
 		perspective = Math.max(240, width * .78);
 		dragDistance = Math.max(82, width * .46 * spacing);
+		viewport.toggleAttribute('data-short', short);
 		viewport.style.setProperty('--gallery-perspective', perspective + 'px');
-		viewport.style.setProperty('--gallery-height', Math.min(viewport.clientHeight * .45, width * (compact ? .21 : .111)) + 'px');
+		viewport.style.setProperty('--gallery-height', Math.min(height * (short ? .7 : .45), width * (compact ? .21 : .111)) + 'px');
 		paint();
 	}
 	function tick(now: number) {
@@ -111,6 +115,12 @@ export function enableContentFolders(tray: HTMLElement) {
 			paint();
 		} else if (!frame) frame = requestAnimationFrame(tick);
 	}
+	function clearDrag() {
+		const pointer = drag?.id;
+		drag = null;
+		delete viewport.dataset.dragging;
+		if (pointer !== undefined && viewport.hasPointerCapture(pointer)) viewport.releasePointerCapture(pointer);
+	}
 	function stop() {
 		cancelAnimationFrame(frame);
 		clearTimeout(snapTimer);
@@ -118,10 +128,7 @@ export function enableContentFolders(tray: HTMLElement) {
 		followThrough = false;
 		frame = lastFrame = velocity = 0;
 		target = phase;
-		const pointer = drag?.id;
-		drag = null;
-		delete viewport.dataset.dragging;
-		if (pointer !== undefined && viewport.hasPointerCapture(pointer)) viewport.releasePointerCapture(pointer);
+		clearDrag();
 	}
 	function step(amount: number) {
 		if (!available() || count < 2) return;
@@ -134,7 +141,7 @@ export function enableContentFolders(tray: HTMLElement) {
 	function refresh() {
 		paused = false;
 		measure();
-		if (!available() || !count) return;
+		if (!available()) return;
 		move(firstVisit ? 0 : Math.round(phase));
 		firstVisit = false;
 	}
@@ -188,9 +195,7 @@ export function enableContentFolders(tray: HTMLElement) {
 		if (!drag || drag.id !== event.pointerId) return;
 		const gesture = drag;
 		bend.release();
-		drag = null;
-		delete viewport.dataset.dragging;
-		if (viewport.hasPointerCapture(gesture.id)) viewport.releasePointerCapture(gesture.id);
+		clearDrag();
 		followThrough = gesture.moved;
 		if (gesture.moved) ignoreClickUntil = performance.now() + 300;
 		const speed = event.type === 'pointerup' && event.timeStamp - gesture.lastTime < 100 && !reduced.matches ? gesture.speed : 0;
@@ -211,11 +216,11 @@ export function enableContentFolders(tray: HTMLElement) {
 		}
 		if (!available() || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 		const card = event.target instanceof Element && event.target.closest<HTMLElement>('[data-gallery-card]');
-		if (card) move(aim(cards.indexOf(card)), card.hasAttribute('href'));
+		if (card) move(aim(cards.indexOf(card)), true);
 	}, { capture: true, signal });
 	viewport.addEventListener('keydown', event => {
-		if (!available() || event.altKey || event.metaKey || event.ctrlKey || !count) return;
-		if (event.key === 'Enter' && event.target === viewport && cards[current]?.hasAttribute('href')) {
+		if (!available() || event.altKey || event.metaKey || event.ctrlKey || count < 2) return;
+		if (event.key === 'Enter' && event.target === viewport && cards[current]) {
 			event.preventDefault(); cards[current].click(); return;
 		}
 		if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -234,14 +239,15 @@ export function enableContentFolders(tray: HTMLElement) {
 	if (import.meta.hot) import.meta.hot.dispose(() => { stop(); observer.disconnect(); controller.abort(); });
 	refresh();
 	return {
+		panel,
 		pause() { paused = true; stop(); },
 		refresh,
-		select(section: string, id: string) {
-			if (!available() || section !== panel.dataset.page) return false;
-			const index = cards.findIndex(card => card.dataset.entryId === id);
-			if (index < 0) return false;
+		indexOf(id: string) { return cards.findIndex(card => card.dataset.openPhoto === id); },
+		select(index: number) {
+			if (!available() || !cards[index]) return false;
 			stop(); move(aim(index), true);
 			cards[index].focus({ preventScroll: true });
+			viewport.scrollIntoView({ block: 'nearest' });
 			return true;
 		},
 	};

@@ -1,14 +1,5 @@
 :root {
 	color-scheme: light;
-	--background: #d0d0d0;
-	--surface: #efefefcf;
-	--text: #252525;
-	--muted: #535353;
-	--accent: #82622d;
-	--accent-text: #735629;
-	--line: #b8b8b8;
-	--page-width: 77rem;
-	--gutter: clamp(1.125rem, 5vw, 5rem);
 	--site-font: 'Times New Roman', STXingkai, '华文行楷', 'Xingkai SC', 'Kaiti SC', KaiTi, serif;
 	--sharing-font: 'Times New Roman', 'Liberation Serif', SimSun, '宋体', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Noto Serif SC', serif;
 }
@@ -16,15 +7,11 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-	min-height: 100vh;
 	margin: 0;
-	display: flex;
-	flex-direction: column;
 	background: var(--background);
 	color: var(--text);
 	font: 400 1rem/1.65 var(--site-font);
 }
-main { flex: 1; }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { line-height: 1.08; text-wrap: balance; }
 a { color: inherit; }
@@ -34,10 +21,6 @@ button { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 [hidden] { display: none !important; }
 
-.wrap {
-	width: min(var(--page-width), calc(100% - 2 * var(--gutter)));
-	margin-inline: auto;
-}
 .sr-only {
 	position: absolute;
 	width: 1px;
@@ -58,7 +41,7 @@ button { font: inherit; }
 	color: #fff;
 }
 .skip-link:focus { transform: none; }
-.text-link { color: var(--accent-text); text-underline-offset: .28em; }
+.text-link { color: var(--accent); text-underline-offset: .28em; }
 .text-link:hover { color: var(--text); }
 
 @media (prefers-reduced-motion: reduce) {

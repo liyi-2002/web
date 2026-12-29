@@ -6,45 +6,46 @@ import '../styles/content-shelves.css';
 
 interface Props { items: SiteEntry[] }
 const { items } = Astro.props;
-const blankRatios = [1.42, .72, 1.06, 1.58, .7, 1.24, .88, 1.52, .8, 1.12, .66, 1.35];
-const exhibits: (SiteEntry | null)[] = items.length ? items : blankRatios.map(() => null);
-const first = items[0];
-const meta = (entry: SiteEntry) => entry.photo?.location || entry.date.toISOString().slice(0, 10);
+const exhibits = items.flatMap(entry => entry.photo ? [{
+  entry, photo: entry.photo, meta: entry.photo.location || entry.date.toISOString().slice(0, 10),
+}] : []);
+const first = exhibits[0];
+const canBrowse = exhibits.length > 1;
 ---
 
 <section class="content-folder" data-content-folder aria-label="摄影展厅">
-  <PhotoBendFilter />
   <ChapterHeading title="摄影" english="Photography" />
-  <div class="gallery-viewport" data-gallery-viewport role="group" tabindex="0" aria-label="环形摄影展厅，可拖动或用左右方向键浏览">
-    {exhibits.map((entry, index) => {
-      const photo = entry?.photo;
-      const ratio = photo ? photo.width / photo.height : blankRatios[index];
-      const height = Math.min(1.32, 1.65 / ratio, 1 / Math.sqrt(ratio));
-      const Tag = entry ? 'a' : 'div';
-      return (
-        <Tag class="gallery-print" data-gallery-card style={{ '--print-ratio': ratio, '--print-height': height }}
-          href={entry?.href} data-entry-id={entry?.id} data-open-photo={entry?.id}
-          data-title={entry?.title} data-meta={entry && meta(entry)} data-blank={!entry || undefined}
-          aria-hidden={!entry || undefined} aria-label={entry?.title} draggable="false">
-          {photo ? <img class="gallery-image" src={photo.thumbnail} width={photo.width} height={photo.height}
-            alt={photo.alt} decoding="async" loading="lazy" draggable="false" /> :
-            <span class="gallery-blank"></span>}
-          {entry && <span class="gallery-label">
-            <strong>{entry.title}</strong>
-            <span>{meta(entry)}</span>
-          </span>}
-        </Tag>
-      );
-    })}
-  </div>
-  <footer class="gallery-footer">
-    <button type="button" class="gallery-nav" data-gallery-prev hidden={exhibits.length < 2} aria-label="上一张">
-      <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M21 8H3m6-6L3 8l6 6" /></svg>
-    </button>
-    <p class="gallery-caption" data-gallery-caption aria-live="polite" aria-atomic="true">{first?.title}</p>
-    <button type="button" class="gallery-nav" data-gallery-next hidden={exhibits.length < 2} aria-label="下一张">
-      <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 8h18m-6-6 6 6-6 6" /></svg>
-    </button>
-  </footer>
-  {!first && <p class="sr-only">尚无摄影作品。</p>}
+  {first ? (
+    <>
+      <PhotoBendFilter />
+      <div class="gallery-viewport" data-gallery-viewport role="group" tabindex={canBrowse ? 0 : undefined}
+        aria-label={canBrowse ? '环形摄影展厅，可拖动或用左右方向键浏览' : '摄影作品'}>
+        {exhibits.map(({ entry, photo, meta }) => {
+          const ratio = photo.width / photo.height;
+          const height = Math.min(1.32, 1.65 / ratio, 1 / Math.sqrt(ratio));
+          return (
+            <a class="gallery-print" data-gallery-card style={{ '--print-ratio': ratio, '--print-height': height }}
+              href={entry.href} data-open-photo={entry.id}
+              data-meta={meta} aria-label={entry.title} draggable="false">
+              <img class="gallery-image" src={photo.thumbnail} width={photo.width} height={photo.height}
+                alt={photo.alt} decoding="async" loading="lazy" draggable="false" />
+              <span class="gallery-label">
+                <strong>{entry.title}</strong>
+                <span>{meta}</span>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+      <footer class="gallery-footer">
+        <button type="button" class="gallery-nav" data-gallery-prev hidden={!canBrowse} aria-label="上一张">
+          <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M21 8H3m6-6L3 8l6 6" /></svg>
+        </button>
+        <p class="gallery-caption" data-gallery-caption aria-live="polite" aria-atomic="true">{first.entry.title} · {first.meta}</p>
+        <button type="button" class="gallery-nav" data-gallery-next hidden={!canBrowse} aria-label="下一张">
+          <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 8h18m-6-6 6 6-6 6" /></svg>
+        </button>
+      </footer>
+    </>
+  ) : <p class="gallery-empty">尚无摄影作品。</p>}
 </section>

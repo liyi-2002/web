@@ -1,13 +1,13 @@
 import { htmlToHast, type HastNode } from 'satteri';
+import type { SearchPassage } from '../scripts/search-index';
 
-type Passage = { heading: string; anchor: string; text: string };
 const blockTags = new Set(['p', 'div', 'section', 'blockquote', 'li', 'pre', 'br', 'td', 'th', 'tr', 'figcaption', 'dt', 'dd']);
 const skippedTags = new Set(['style', 'script', 'template', 'noscript']);
 const compact = (text: string) => text.replace(/\s+/gu, ' ').trim();
 
 /** Read the final HTML so duplicate headings, inline code and custom IDs match the article. */
-export function getSearchPassages(html: string): Passage[] {
-	let current: Passage = { heading: '', anchor: '', text: '' };
+export function getSearchPassages(html: string): SearchPassage[] {
+	let current: SearchPassage = { heading: '', anchor: '', text: '' };
 	const passages = [current];
 
 	function visit(node: HastNode) {

@@ -1,9 +1,23 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Astro collects image and MDX imports from the content store before pages run.
+// Drop drafts here, including cached entries, so draft-only assets stay out of dist.
+function published(loader: Loader): Loader {
+	return {
+		...loader,
+		async load(context) {
+			await loader.load(context);
+			for (const [id, { data }] of context.store.entries()) {
+				if (data.draft === true) context.store.delete(id);
+			}
+		},
+	};
+}
+
 const blog = defineCollection({
-	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+	loader: published(glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' })),
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
@@ -24,7 +38,7 @@ const blog = defineCollection({
 });
 
 const photography = defineCollection({
-	loader: glob({ base: './src/content/photography', pattern: '**/*.json' }),
+	loader: published(glob({ base: './src/content/photography', pattern: '**/*.json' })),
 	schema: ({ image }) => z.object({
 		title: z.string().min(1),
 		image: image(),

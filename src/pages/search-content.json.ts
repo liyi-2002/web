@@ -10,13 +10,10 @@ export async function GET() {
 	const index: Record<string, ReturnType<typeof getSearchPassages>> = {};
 	let container: AstroContainer | undefined;
 	for (const post of posts) {
-		let html = post.rendered?.html;
-		// Markdown entries already carry their HTML. MDX defers rendering until requested.
-		if (html === undefined) {
-			container ??= await AstroContainer.create({ renderers: await loadRenderers([mdxRenderer(), reactRenderer()]) });
-			const { Content } = await render(post);
-			html = await container.renderToString(Content);
-		}
+		// Like MDX, Markdown needs render() to resolve local images and their alt text.
+		container ??= await AstroContainer.create({ renderers: await loadRenderers([mdxRenderer(), reactRenderer()]) });
+		const { Content } = await render(post);
+		const html = await container.renderToString(Content);
 		index[`${post.data.section}/${post.id}`] = getSearchPassages(html);
 	}
 	return Response.json(index);

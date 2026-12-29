@@ -1,6 +1,10 @@
 Black and gray SLR camera on floor
 Photographer: Hanny Naibaho (@hannynaibaho)
+Unsplash photo ID: -3savqescr8
 Photo: https://unsplash.com/photos/black-and-gray-slr-camera-on-floor--3savqescr8
+Source file: wooden-floor-slr-source.jpg
+Image on the photo page: https://images.unsplash.com/photo-1496551729338-fa0c71a2c950
 License: Unsplash License (https://unsplash.com/license)
+The photo page displayed "Free to use under the Unsplash License" on 2026-12-29.
 
 Both WebP versions have light softening. The portrait version crops around the camera and extends the background above and below it.

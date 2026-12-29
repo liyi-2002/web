@@ -1,8 +1,9 @@
-export type SearchSection = 'sharing' | 'notes' | 'photography';
+import type { ContentSection } from '../consts';
+
 export type SearchPassage = { heading: string; anchor: string; text: string };
 export type SearchEntry = {
 	id: string;
-	section: SearchSection;
+	section: ContentSection;
 	title: string;
 	catalogTitle?: string;
 	description: string;
@@ -11,12 +12,10 @@ export type SearchEntry = {
 	date?: string;
 	href: string;
 };
-export type SearchSuggestion = {
+type SearchSuggestion = {
 	entry: SearchEntry;
 	passage?: { heading: string; anchor: string; snippet: string };
 };
-
-export const searchSectionLabels: Record<SearchSection, string> = { sharing: '分享', notes: '手记', photography: '摄影' };
 
 function normalizeSearch(value: string) {
 	return value.normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()

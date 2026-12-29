@@ -13,7 +13,7 @@ function mountChapters(stage: HTMLElement) {
 	const hasOverlay = () => Boolean(document.querySelector('dialog[open]'));
 	let current = pages.find(page => !page.hidden)!;
 	let target: Destination | null = null;
-	let pendingEntry: { section: string; id: string } | null = null;
+	let pendingPhoto: number | null = null;
 
 	function destination(href: string): Destination | null {
 		const url = new URL(href, location.href);
@@ -29,7 +29,7 @@ function mountChapters(stage: HTMLElement) {
 			document.dispatchEvent(new Event('folio:chapterchange'));
 		}
 		for (const link of nav) {
-			if (destination(link.href)?.page === page) link.setAttribute('aria-current', 'page');
+			if (link.getAttribute('href') === page.dataset.href) link.setAttribute('aria-current', 'page');
 			else link.removeAttribute('aria-current');
 		}
 		document.title = page.dataset.title!;
@@ -52,10 +52,8 @@ function mountChapters(stage: HTMLElement) {
 	}
 
 	function revealEntry() {
-		if (!pendingEntry || target || hasOverlay() || document.hidden || current.dataset.page !== pendingEntry.section) return;
-		if (!gallery.select(pendingEntry.section, pendingEntry.id)) return;
-		current.querySelector('[data-gallery-viewport]')?.scrollIntoView({ block: 'nearest' });
-		pendingEntry = null;
+		if (pendingPhoto === null || target || current !== gallery?.panel || hasOverlay()) return;
+		if (gallery.select(pendingPhoto)) pendingPhoto = null;
 	}
 
 	function cancelMotions() {
@@ -77,9 +75,9 @@ function mountChapters(stage: HTMLElement) {
 		}
 		delete tray.dataset.transitioning;
 		tray.removeAttribute('aria-busy');
-		if (hasOverlay()) gallery.pause();
-		else gallery.refresh();
-		if (status) status.textContent = current.dataset.label || '';
+		if (hasOverlay()) gallery?.pause();
+		else gallery?.refresh();
+		if (status) status.textContent = current.getAttribute('aria-label');
 		revealHash(next.url.hash);
 		revealEntry();
 	}
@@ -107,7 +105,7 @@ function mountChapters(stage: HTMLElement) {
 			if (Number(style.opacity) > .001) visible.set(page, { opacity: style.opacity, transform: style.transform });
 		}
 		cancelMotions();
-		gallery.pause();
+		gallery?.pause();
 		target = next;
 		syncLocation(next.page);
 		if (pages.some(page => page.contains(document.activeElement))) {
@@ -162,23 +160,24 @@ function mountChapters(stage: HTMLElement) {
 		const next = destination(link.href);
 		if (!next) return;
 		event.preventDefault();
-		pendingEntry = null;
+		pendingPhoto = null;
 		navigate(next, true);
 	}, { signal });
 	document.addEventListener('folio:select-entry', event => {
 		const detail = (event as CustomEvent<{ section?: string; id?: string }>).detail;
-		if (typeof detail?.section !== 'string' || typeof detail.id !== 'string') return;
-		const page = pages.find(item => item.dataset.page === detail.section);
-		if (!page || !Array.from(page.querySelectorAll<HTMLElement>('[data-entry-id]')).some(item => item.dataset.entryId === detail.id)) return;
+		if (!gallery || detail?.section !== gallery.panel.dataset.page || typeof detail?.id !== 'string') return;
+		const index = gallery.indexOf(detail.id);
+		if (index < 0) return;
 		event.preventDefault();
-		pendingEntry = { section: detail.section, id: detail.id };
+		pendingPhoto = index;
+		const page = gallery.panel;
 		navigate({ page, url: new URL(page.dataset.href!, location.href) }, true);
 	}, { signal });
 	document.addEventListener('folio:overlay', () => {
 		if (hasOverlay()) {
-			gallery.pause();
+			gallery?.pause();
 		} else if (!target) {
-			gallery.refresh();
+			gallery?.refresh();
 			revealEntry();
 		}
 	}, { signal });
@@ -188,7 +187,7 @@ function mountChapters(stage: HTMLElement) {
 		else revealEntry();
 	}, { signal });
 	window.addEventListener('popstate', () => {
-		pendingEntry = null;
+		pendingPhoto = null;
 		const next = destination(location.href);
 		if (next) navigate(next, false);
 	}, { signal });
@@ -199,11 +198,11 @@ function mountChapters(stage: HTMLElement) {
 	}, { signal });
 
 	syncLocation(current);
-	const observer = new ResizeObserver(revealEntry);
-	observer.observe(tray);
+	const observer = gallery && new ResizeObserver(revealEntry);
+	observer?.observe(tray);
 	if (import.meta.hot) import.meta.hot.dispose(() => {
 		events.abort();
-		observer.disconnect();
+		observer?.disconnect();
 		cancelMotions();
 	});
 }
